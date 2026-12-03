@@ -27,7 +27,7 @@ export const onRequestGet = handle(async (context) => {
   return json({
     ok: true,
     exhibition: { slug: ex.slug, title_th: ex.title_th },
-    accept: { closes_on: ex.accept_closes_on || '', state: acceptWindow(ex) },
+    accept: { closes_on: ex.accept_closes_on || '', code: ex.accept_code || '', state: acceptWindow(ex) },
     me: { id: user.id, name: user.name, role },
     coordinators: (await coordinatorsOf(db, ex.id)).map((c) => ({ id: c.id, name: c.name, manager: c.manager })),
     artists: results || []

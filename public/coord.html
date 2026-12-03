@@ -7,7 +7,7 @@
   <title>ศิลปินที่ฉันดูแล</title>
   <link rel="stylesheet" href="/css/app.css?v=5">
   <link rel="stylesheet" href="/css/roster.css?v=6">
-  <script type="module" src="/js/coord.js?v=5"></script>
+  <script type="module" src="/js/coord.js?v=6"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -20,7 +20,8 @@
     <section class="card" id="accept-card">
       <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
         <div><b>ลิงก์หน้าลงนามตอบรับ</b> <span class="small" id="ac-state"></span>
-          <div class="small muted">ส่งลิงก์นี้ให้ศิลปิน ศิลปินค้นหาชื่อตัวเองแล้วกรอกแบบตอบรับ (ผู้ประสานงานกรอกให้ได้)</div></div>
+          <div class="small muted">ส่งลิงก์นี้ให้ศิลปิน ศิลปินค้นหาชื่อตัวเองแล้วกรอกแบบตอบรับ (ผู้ประสานงานกรอกให้ได้)</div>
+          <div class="small" id="ac-code-line"></div></div>
         <div class="row" style="gap:8px"><code id="ac-link" class="ac-link"></code>
           <button class="btn btn-ghost btn-sm" type="button" id="ac-copy">คัดลอกลิงก์</button></div>
       </div>

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planNumbers, compareForNumber, formatNo, CHANNEL_KEYS, ROSTER_KEYS, STAGE_KEYS } from '../public/js/roster-logic.js';
 
-const A = (id, name_en, nationality, extra = {}) => ({ id, name_th: extra.name_th || name_en, name_en, nationality, roster: 'selected', withdrawn: 0, artist_no: null, ...extra });
+const A = (id, name_en, nationality, extra = {}) => ({ id, name_th: extra.name_th || name_en, name_en, nationality, roster: 'selected', withdrawn: 0, artist_no: null, accepted_at: '2026-12-01 10:00:00', ...extra });
 
 test('foreign artists first by country (English A–Z), then by English name; Thai artists last', () => {
   const list = [
@@ -34,6 +34,13 @@ test('only selected, not withdrawn, without a number; existing numbers stay and 
   ];
   const r = planNumbers(list);
   assert.deepEqual(r.plan, [{ id: 4, artist_no: 8 }]);
+  assert.equal(r.appended, true);
+});
+
+test('only artists who signed the acceptance get a number; late signers continue after the highest', () => {
+  const list = [A(1, 'Signed', 'TH'), A(2, 'NotYet', 'GB', { accepted_at: null }), A(3, 'Had', 'TH', { artist_no: 1 })];
+  const r = planNumbers(list);
+  assert.deepEqual(r.plan, [{ id: 1, artist_no: 2 }]);
   assert.equal(r.appended, true);
 });
 

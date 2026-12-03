@@ -72,6 +72,8 @@ export const onRequestPut = handle(async (context) => {
   if (b.accepting !== undefined) set.accepting = b.accepting ? 1 : 0;
   // Acceptance page (ลงนามตอบรับ): switch + last day (open until the end of that day, Bangkok time).
   if (b.accept_open !== undefined) set.accept_open = b.accept_open ? 1 : 0;
+  // Access code for the acceptance page (owner 2026-12-03); '' = no code.
+  if (b.accept_code !== undefined) set.accept_code = v.text(b.accept_code, { field: 'รหัสเข้าหน้าลงนาม', max: 40 });
   if (b.accept_closes_on !== undefined) set.accept_closes_on = v.dateOnly(b.accept_closes_on, { field: 'วันปิดรับการลงนามตอบรับ' });
   if (b.submit_stage !== undefined) set.submit_stage = v.oneOf(b.submit_stage, STAGE_KEYS, { field: 'ประเภทผลงานที่รับผ่านฟอร์ม' });
   if (b.kind !== undefined) set.kind = v.oneOf(b.kind, KINDS, { field: 'ประเภทงาน' });

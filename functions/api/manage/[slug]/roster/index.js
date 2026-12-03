@@ -47,7 +47,7 @@ export const onRequestGet = handle(async (context) => {
   for (const r of stages.results || []) workStages[r.stage === 'selection' ? 'selection' : 'exhibit'] += r.n;
   const coordinators = await coordinatorsOf(context.env.DB, ex.id);
   return json({ ok: true, artists: results || [], work_stages: workStages, submit_stage: ex.submit_stage || 'exhibit', coordinators,
-    accept: { open: !!ex.accept_open, closes_on: ex.accept_closes_on || '', state: acceptWindow(ex) } });
+    accept: { open: !!ex.accept_open, closes_on: ex.accept_closes_on || '', code: ex.accept_code || '', state: acceptWindow(ex) } });
 });
 
 // Sheet rows from the browser: at most IMPORT_MAX_ROWS + 10 rows of 30 cells, each cell text up to 600 characters.
@@ -67,7 +67,7 @@ const ids = (list) => (Array.isArray(list) ? list : []).slice(0, 1000).map((i) =
 // POST /api/manage/:slug/roster
 //   { action: 'add', artist: {...}, channel, roster, force? }      add an artist by hand (channels 1 and 3)
 //   { action: 'set', ids: [], channel?, roster? }                   change many artists at once
-//   { action: 'number' }                                            give numbers to selected artists without one
+//   { action: 'number' }                                            give numbers to selected artists who signed the acceptance, without one
 //   { action: 'clear_numbers' }                                     (admin) remove every number, to run again
 //   { action: 'stage_all', stage }                                  mark every current work as selection / exhibit
 //   { action: 'import_preview', rows: string[][] }                  check an Excel sheet, save nothing
@@ -140,7 +140,7 @@ export const onRequestPost = handle(async (context) => {
 
   if (action === 'number') {
     const { results } = await db.prepare(
-      'SELECT id, name_th, name_en, nationality, roster, withdrawn, artist_no FROM artists WHERE exhibition_id = ?'
+      'SELECT id, name_th, name_en, nationality, roster, withdrawn, artist_no, accepted_at FROM artists WHERE exhibition_id = ?'
     ).bind(ex.id).all();
     const { plan, appended, skipped } = planNumbers(results || []);
     const stmts = plan.map((p) => db.prepare(

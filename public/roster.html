@@ -7,7 +7,7 @@
   <title>รายชื่อศิลปิน</title>
   <link rel="stylesheet" href="/css/app.css?v=5">
   <link rel="stylesheet" href="/css/roster.css?v=6">
-  <script type="module" src="/js/roster.js?v=15"></script>
+  <script type="module" src="/js/roster.js?v=17"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -21,10 +21,11 @@
 
     <section class="card" id="accept-card" hidden>
       <h2 style="margin-top:0">หน้าลงนามตอบรับ</h2>
-      <p class="small muted" style="margin-top:0">ศิลปินที่ <b>ผ่าน</b> ค้นหาด้วยเลขที่ศิลปิน (ตามจดหมายเชิญ) หรือชื่อ แบบฟอร์มแสดงเฉพาะเลขที่และชื่อ (แก้ชื่อได้) ศิลปินกรอกข้อมูลที่เหลือเอง
-        (อังกฤษ / ไทย / จีน) ใครกรอกให้ก็ได้ ระบบบันทึกว่าใครกรอก · กด “รันเลขที่ศิลปิน” ก่อนส่งจดหมายเชิญ</p>
+      <p class="small muted" style="margin-top:0">ศิลปินที่ <b>ผ่าน</b> ค้นหาด้วยชื่อ (หรือเลขที่ ถ้ามีแล้ว) แบบฟอร์มแสดงเฉพาะชื่อ (และเลขที่ ถ้ามี) (แก้ชื่อได้) ศิลปินกรอกข้อมูลที่เหลือเอง
+        (อังกฤษ / ไทย / จีน) ใครกรอกให้ก็ได้ ระบบบันทึกว่าใครกรอก · กด “รันเลขที่ศิลปิน” หลังปิดรับ</p>
       <div class="row" style="gap:12px;align-items:flex-end;flex-wrap:wrap">
         <label class="check"><input type="checkbox" id="ac-open"> เปิดให้ลงนาม</label>
+        <div class="field" style="margin:0"><label for="ac-code">รหัสเข้าหน้าลงนาม (เว้นว่าง = ไม่ใช้รหัส)</label><input id="ac-code" type="text" maxlength="40" autocomplete="off" spellcheck="false" style="width:140px"></div>
         <div class="field" style="margin:0"><label for="ac-closes">ลงนามได้ถึงวันที่ (สิ้นวัน เวลาไทย)</label><input id="ac-closes" type="date" style="width:auto"></div>
         <button class="btn btn-sm" type="button" id="ac-save">บันทึก</button>
       </div>
@@ -32,6 +33,7 @@
       <div class="row" style="gap:8px;flex-wrap:wrap"><code id="ac-link" class="ac-link"></code>
         <button class="btn btn-ghost btn-sm" type="button" id="ac-copy">คัดลอกลิงก์</button>
         <a class="btn btn-ghost btn-sm" id="ac-visit" target="_blank" rel="noopener">เปิดดูหน้า</a></div>
+      <p class="small" id="ac-code-line" style="margin:6px 0 0"></p>
     </section>
 
     <section class="card" id="coord-sum" hidden></section>
@@ -65,7 +67,7 @@
           <button class="btn btn-danger btn-sm" type="button" id="clear-numbers" hidden>ล้างเลขที่ทั้งหมด</button>
         </div>
       </div>
-      <p class="hint" style="margin-bottom:0">รันเลขที่: ให้เลข 3 หลักกับศิลปินที่ “ผ่าน” และยังไม่มีเลข — ต่างประเทศก่อน เรียงตามประเทศ (ชื่ออังกฤษ A–Z) แล้วตามชื่อภาษาอังกฤษ ศิลปินไทยอยู่ท้าย เรียงตามชื่อภาษาอังกฤษ · เลขที่ให้ไปแล้วไม่เปลี่ยน ผู้ถอนตัวคงเลขเดิม · แก้เลขเองได้ในตาราง</p>
+      <p class="hint" style="margin-bottom:0">รันเลขที่: ให้เลข 3 หลักกับศิลปินที่ “ผ่าน” และ<b>ลงนามตอบรับแล้ว</b> ที่ยังไม่มีเลข (กดหลังปิดรับลงนาม ผู้ลงนามทีหลังกดอีกครั้งได้เลขต่อท้าย) — ต่างประเทศก่อน เรียงตามประเทศ (ชื่ออังกฤษ A–Z) แล้วตามชื่อภาษาอังกฤษ ศิลปินไทยอยู่ท้าย เรียงตามชื่อภาษาอังกฤษ · เลขที่ให้ไปแล้วไม่เปลี่ยน ผู้ถอนตัวคงเลขเดิม · แก้เลขเองได้ในตาราง</p>
     </section>
 
     <div class="tabs" role="tablist" aria-label="ผลการคัดเลือก" id="views"></div>

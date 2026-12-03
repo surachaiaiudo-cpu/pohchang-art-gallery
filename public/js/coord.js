@@ -107,6 +107,9 @@ async function load() {
   S.coords = d.coordinators;
   S.artists = d.artists;
   $('ac-link').textContent = `${location.origin}/accept/${encodeURIComponent(S.ex.slug)}?lang=en`;
+  $('ac-code-line').innerHTML = d.accept.code
+    ? `รหัสเข้าหน้า: <b>${esc(d.accept.code)}</b> — ส่งให้ศิลปินพร้อมลิงก์`
+    : '';
   const st = d.accept.state;
   $('ac-state').innerHTML = st.open
     ? `<span class="co-signed">● เปิดอยู่${d.accept.closes_on ? ` ถึง ${esc(new Date(`${d.accept.closes_on}T12:00:00`).toLocaleDateString('th-TH', { dateStyle: 'medium' }))}` : ''}</span>`
