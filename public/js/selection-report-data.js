@@ -6,11 +6,14 @@ import { formatNo } from './roster-logic.js';
 
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 
-// The two parts, in printed order (owner: pass + not pass; not-yet-considered only counted on the cover).
+// The parts, in printed order (owner 2026-12-03: pass + not pass, then also the artists not considered yet).
 export const RESULT_PARTS = [
   { key: 'selected', label: 'ศิลปินที่ผ่านการพิจารณา', short: 'ผ่าน' },
-  { key: 'not_selected', label: 'ศิลปินที่ไม่ผ่านการพิจารณา', short: 'ไม่ผ่าน' }
+  { key: 'not_selected', label: 'ศิลปินที่ไม่ผ่านการพิจารณา', short: 'ไม่ผ่าน' },
+  { key: 'pending', label: 'ศิลปินที่ยังไม่ได้รับการพิจารณา', short: 'ยังไม่พิจารณา' }
 ];
+// Stored roster value -> part key ('' / anything else = not considered yet).
+export const resultOf = (a) => (a.roster === 'selected' || a.roster === 'not_selected' ? a.roster : 'pending');
 
 // Short channel names for a table column (full names are in roster-logic CHANNELS).
 export const CHANNEL_SHORT = { 0: '—', 1: '1 · เชิญโดยตรง', 2: '2 · กรรมการเสนอ', 3: '3 · MOU', 4: '4 · สมัครเอง' };
@@ -52,11 +55,11 @@ export function compareRow(a, b) {
 
 // -> {
 //   parts: [{ key, label, short, total, groups: [{ cat, rows: [artist + { no }] }] }],
-//   summary: [{ cat, selected, not_selected }],   per category (an artist in two categories counts in both)
+//   summary: [{ cat, selected, not_selected, pending }],   per category (an artist in two categories counts in both)
 //   counts: { selected, not_selected, pending, considered, all, withdrawn }   each artist once
 // }
-// `channels`: channel keys to include (null = all).
-export function buildSelection(artists, { categories = [], channels = null } = {}) {
+// `channels`: channel keys to include (null = all). `pending`: include the part of artists not considered yet.
+export function buildSelection(artists, { categories = [], channels = null, pending = true } = {}) {
   const want = channels ? new Set(channels.map(Number)) : null;
   const pool = (artists || []).filter((a) => !want || want.has(Number(a.channel) || 0));
   const pseudo = [];
@@ -72,8 +75,8 @@ export function buildSelection(artists, { categories = [], channels = null } = {
   }
   counts.considered = counts.selected + counts.not_selected;
 
-  const parts = RESULT_PARTS.map((p) => {
-    const mine = pool.filter((a) => a.roster === p.key);
+  const parts = RESULT_PARTS.filter((p) => pending || p.key !== 'pending').map((p) => {
+    const mine = pool.filter((a) => resultOf(a) === p.key);
     const groups = cats.map((cat) => ({
       cat,
       rows: mine.filter((a) => catsOf(a).includes(cat.key)).sort(compareRow).map((a) => ({ ...a, no: formatNo(a.artist_no) }))
@@ -86,9 +89,10 @@ export function buildSelection(artists, { categories = [], channels = null } = {
     return {
       cat,
       selected: pool.filter((a) => a.roster === 'selected' && has(a)).length,
-      not_selected: pool.filter((a) => a.roster === 'not_selected' && has(a)).length
+      not_selected: pool.filter((a) => a.roster === 'not_selected' && has(a)).length,
+      pending: pool.filter((a) => resultOf(a) === 'pending' && has(a)).length
     };
-  }).filter((s) => s.selected || s.not_selected);
+  }).filter((s) => s.selected || s.not_selected || s.pending);
 
   return { parts, summary, counts };
 }

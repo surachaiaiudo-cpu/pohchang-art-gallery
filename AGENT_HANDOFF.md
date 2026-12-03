@@ -443,7 +443,7 @@ signature = typed name + tick; English first, also Thai and Chinese; open until 
 ### 6.15 Selection result report (รายงานผล ผ่าน / ไม่ผ่าน) (owner, 2026-12-03; branch `selection-report`)
 `/manage/<slug>/selection-report` (buttons "รายงานผล ผ่าน / ไม่ผ่าน" on the manage page — workshops only — and on the roster
 page). Read-only, no new API or migration: `GET /api/manage/:slug` + `/roster` (managers). Owner's choices (2026-12-03):
-**A4 print / PDF**, **pass + not pass** (not considered only counted on the cover), **split by category**, columns
+**A4 print / PDF**, **pass + not pass**, then (same day) **also the artists not considered yet** (third part, grey; can be switched off; own column in the cover table), **split by category**, columns
 **category and channel** (number, country, channel can be switched off). A4 **portrait** (a list). Cover: counts ผ่าน /
 ไม่ผ่าน / พิจารณาแล้ว (+ ยังไม่พิจารณา), table per category, notes (channels, date, withdrawn among passed). Then part
 "ศิลปินที่ผ่านการพิจารณา" (green) and "ศิลปินที่ไม่ผ่านการพิจารณา" (red), each from a new sheet, a heading per category,

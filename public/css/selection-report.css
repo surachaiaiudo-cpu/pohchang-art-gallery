@@ -14,8 +14,11 @@
 .sel-box .s { font-size: 8pt; color: var(--rep-muted); }
 .sel-box.pass { border-color: #2f7d4f; background: #f1f8f3; } .sel-box.pass .v { color: #2f7d4f; }
 .sel-box.fail { border-color: #b4412f; background: #fcf3f1; } .sel-box.fail .v { color: #b4412f; }
+.sel-box.wait { border-color: #8a8479; background: #f6f5f2; } .sel-box.wait .v { color: #5d5a54; }
 .sel-cover .cv-sum { margin-top: 1mm; }
-.sel-cover .cv-sum .n { width: 22mm; }
+.sel-cover .cv-sum .n { width: 20mm; }
+.sel-cover .cv-sum th.n:nth-last-child(2) { width: 26mm; }
+.sel-cover .cv-sum .wait { color: #5d5a54; font-weight: 600; }
 .sel-cover .cv-sum .pass { color: #2f7d4f; font-weight: 600; }
 .sel-cover .cv-sum .fail { color: #b4412f; font-weight: 600; }
 .sel-note { font-size: 8.5pt; color: var(--rep-muted); margin: 4mm 0 0; line-height: 1.55; }
@@ -26,6 +29,7 @@
 .sel-part span { font-size: 9.5pt; }
 .sel-part.selected { background: #2f7d4f; }
 .sel-part.not_selected { background: #b4412f; }
+.sel-part.pending { background: #6b665e; }
 .sel-cat { margin: 4mm 0 1.2mm; font-size: 10.5pt; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
 .sel-cat .x { font-size: 9pt; }
 .sel-cat .c { font-size: 8.5pt; font-weight: 400; color: var(--rep-muted); white-space: nowrap; }

@@ -22,6 +22,7 @@ const COLS = [
 ];
 const LAYOUT = [
   { key: 'cover', label: 'หน้าแรกสรุปยอด' },
+  { key: 'pending', label: 'ส่วนศิลปินที่ยังไม่ได้รับการพิจารณา' },
   { key: 'logo', label: 'โลโก้ (จากตั้งค่าป้าย caption)' },
   { key: 'sign', label: 'ช่องลงนามท้ายรายงาน' }
 ];
@@ -31,7 +32,7 @@ const S = {
   o: {
     channels: CHANNEL_FILTERS.map((c) => c.key),
     cols: { no: true, country: true, channel: true },
-    layout: { cover: true, logo: true, sign: true }
+    layout: { cover: true, pending: true, logo: true, sign: true }
   }
 };
 try {
@@ -69,7 +70,8 @@ function coverHtml(rep) {
   const pct = (n) => (c.considered ? Math.round((n / c.considered) * 100) : 0);
   const logo = S.o.layout.logo && ex.caption_logo_url ? `<img class="cv-logo" src="${esc(img(ex.caption_logo_url, 400))}" alt="">` : '';
   const rows = rep.summary.map((s, i) => `<tr><td>${i + 1}</td><td>${catName(s.cat)}</td>
-    <td class="n pass">${s.selected}</td><td class="n fail">${s.not_selected}</td><td class="n">${s.selected + s.not_selected}</td></tr>`).join('');
+    <td class="n pass">${s.selected}</td><td class="n fail">${s.not_selected}</td><td class="n wait">${s.pending}</td>
+    <td class="n">${s.selected + s.not_selected + s.pending}</td></tr>`).join('');
   return `${logo}
     <div class="kicker">ผลการพิจารณาของคณะผู้ทรงคุณวุฒิ</div>
     <h1 class="cv-title">${esc(exTitle())}</h1>
@@ -79,22 +81,22 @@ function coverHtml(rep) {
     <div class="sel-boxes">
       <div class="sel-box pass"><div class="k">ผ่าน</div><div class="v">${c.selected} <small>ท่าน</small></div><div class="s">${pct(c.selected)}% ของที่พิจารณาแล้ว</div></div>
       <div class="sel-box fail"><div class="k">ไม่ผ่าน</div><div class="v">${c.not_selected} <small>ท่าน</small></div><div class="s">${pct(c.not_selected)}% ของที่พิจารณาแล้ว</div></div>
-      <div class="sel-box"><div class="k">พิจารณาแล้ว</div><div class="v">${c.considered} <small>ท่าน</small></div><div class="s">${c.pending ? `ยังไม่พิจารณา ${c.pending} ท่าน` : 'พิจารณาครบทุกท่าน'}</div></div>
+      <div class="sel-box wait"><div class="k">ยังไม่ได้รับการพิจารณา</div><div class="v">${c.pending} <small>ท่าน</small></div><div class="s">พิจารณาแล้ว ${c.considered} จาก ${c.all} ท่าน</div></div>
     </div>
     <table class="cv-sum">
-      <thead><tr><th>#</th><th>กลุ่มงาน</th><th class="n">ผ่าน</th><th class="n">ไม่ผ่าน</th><th class="n">รวม</th></tr></thead>
-      <tbody>${rows || '<tr><td></td><td colspan="4">ยังไม่มีผลการพิจารณา</td></tr>'}</tbody>
-      <tfoot><tr><td></td><td>รวม (นับศิลปินละครั้ง)</td><td class="n pass">${c.selected}</td><td class="n fail">${c.not_selected}</td><td class="n">${c.considered}</td></tr></tfoot>
+      <thead><tr><th>#</th><th>กลุ่มงาน</th><th class="n">ผ่าน</th><th class="n">ไม่ผ่าน</th><th class="n">ยังไม่พิจารณา</th><th class="n">รวม</th></tr></thead>
+      <tbody>${rows || '<tr><td></td><td colspan="5">ยังไม่มีศิลปิน</td></tr>'}</tbody>
+      <tfoot><tr><td></td><td>รวม (นับศิลปินละครั้ง)</td><td class="n pass">${c.selected}</td><td class="n fail">${c.not_selected}</td><td class="n wait">${c.pending}</td><td class="n">${c.all}</td></tr></tfoot>
     </table>
     <p class="sel-note">ช่องทาง: ${esc(channelText())} · จัดทำเมื่อ ${esc(thDate(new Date().toISOString(), true))}
       · ศิลปินที่ส่งผลงานหลายกลุ่มงานจะอยู่ในทุกกลุ่มที่ส่ง แต่ยอดรวมนับครั้งเดียว${c.withdrawn ? ` · ในจำนวนที่ผ่าน มีผู้ถอนตัว ${c.withdrawn} ท่าน` : ''}
-      · รายชื่อผ่านเรียงตามเลขที่ศิลปิน ผู้ที่ยังไม่มีเลขที่และผู้ไม่ผ่านเรียงตามชื่อ</p>`;
+      · รายชื่อผ่านเรียงตามเลขที่ศิลปิน ผู้ที่ยังไม่มีเลขที่ ผู้ไม่ผ่าน และผู้ที่ยังไม่พิจารณาเรียงตามชื่อ</p>`;
 }
 
 const head = () => `<header class="sh-head"><span class="sh-cat"><b>${REPORT_NAME}</b></span><span>${esc(exTitle())}</span></header>`;
 const foot = (page, total) => `<footer class="sh-foot"><span>${esc(exTitle())} · ${REPORT_NAME}</span><span>${page} / ${total}</span></footer>`;
 
-// Not-passed artists have no number, so that part has no number column.
+// Only passed artists have numbers, so only that part has the number column.
 const showNo = (part) => S.o.cols.no && part.key === 'selected';
 function tableHead(part) {
   const c = S.o.cols;
@@ -216,7 +218,7 @@ function zoomPreview() {
 }
 
 function render() {
-  const rep = buildSelection(S.artists, { categories: S.ex.categories, channels: allChannels() ? null : S.o.channels });
+  const rep = buildSelection(S.artists, { categories: S.ex.categories, channels: allChannels() ? null : S.o.channels, pending: !!S.o.layout.pending });
   const paper = $('paper');
   const p = themePalette(S.ex);
   paper.style.setProperty('--rep-accent', p.accent === '#d4af37' ? '#8a6d12' : p.accent);
