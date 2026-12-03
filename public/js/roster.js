@@ -471,6 +471,7 @@ function wireImport() {
     $('ex-sub').textContent = S.ex.title_th;
     $('back').href = `/manage/${encodeURIComponent(S.ex.slug)}`;
     $('coord-link').href = `/coord/${encodeURIComponent(S.ex.slug)}`;
+    $('selrep-link').href = `/manage/${encodeURIComponent(S.ex.slug)}/selection-report`;
     $('clear-numbers').hidden = S.me.user.role !== 'admin';
     wire();
     wireImport();

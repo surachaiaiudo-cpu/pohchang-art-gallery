@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>รายงานผลการพิจารณาคัดเลือกศิลปิน</title>
+  <link rel="stylesheet" href="/css/app.css?v=5">
+  <link rel="stylesheet" href="/css/report.css?v=6">
+  <link rel="stylesheet" href="/css/selection-report.css?v=3">
+  <script type="module" src="/js/selection-report.js?v=3"></script>
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+  <main class="page rep-page">
+    <div class="page-head">
+      <div><h1>รายงานผลการพิจารณาคัดเลือกศิลปิน (ผ่าน / ไม่ผ่าน)</h1><div class="small muted" id="ex-sub">กำลังโหลด…</div></div>
+      <div class="row">
+        <a class="btn btn-ghost" id="roster">รายชื่อศิลปิน / เลขที่</a>
+        <a class="btn btn-ghost" id="back">กลับไปหน้าจัดการ</a>
+        <button class="btn" id="print" type="button" disabled>พิมพ์ / บันทึกเป็น PDF</button>
+      </div>
+    </div>
+
+    <div class="rep-layout">
+      <section class="card rep-opts" aria-label="ตั้งค่ารายงาน">
+        <h2>ตั้งค่า</h2>
+        <p class="small muted">A4 แนวตั้ง · หน้าแรกสรุปยอด แล้วรายชื่อ <b>ผ่าน</b>, <b>ไม่ผ่าน</b> และ <b>ยังไม่ได้รับการพิจารณา</b> แยกตามกลุ่มงาน · ผลมาจากช่องติ๊กในหน้ารายชื่อศิลปิน · ไม่มีอีเมล/เบอร์โทรในรายงาน</p>
+
+        <fieldset>
+          <legend>ช่องทาง</legend>
+          <div class="small muted">ช่องทาง 2 และ 4 คือกลุ่มที่ผู้ทรงฯ พิจารณา ช่องทาง 1 และ 3 แอดมินติ๊กผ่านโดยตรง</div>
+          <div class="rep-checks" id="o-channels"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>คอลัมน์</legend>
+          <div class="rep-checks" id="o-cols"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>จัดหน้า</legend>
+          <div class="rep-checks" id="o-layout"></div>
+        </fieldset>
+        <div class="small muted" style="margin-top:10px">ค่าที่เลือกจำไว้ในเบราว์เซอร์นี้</div>
+
+        <div class="rep-note small">
+          กด <strong>พิมพ์ / บันทึกเป็น PDF</strong> แล้วเลือก <strong>“บันทึกเป็น PDF / Save as PDF”</strong>
+          กระดาษ <strong>A4 แนวตั้ง</strong>, ขนาด <strong>100%</strong>, ปิด “หัวกระดาษและท้ายกระดาษ” (เลขหน้ามีในรายงานแล้ว)
+          และเปิด <strong>“กราฟิกพื้นหลัง / Background graphics”</strong>
+        </div>
+      </section>
+
+      <section class="rep-preview-wrap" aria-label="ตัวอย่างรายงาน">
+        <div class="rep-status small" id="status" role="status"></div>
+        <div class="rep-paper sel-paper" id="paper"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

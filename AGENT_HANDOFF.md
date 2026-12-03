@@ -440,6 +440,21 @@ signature = typed name + tick; English first, also Thai and Chinese; open until 
   Signing again without a new image keeps the earlier one. Selection-round works are not offered (they are never public).
   The 7 notes (dates, fees, airports) are 20th-specific text in i18n.js.
 
+### 6.15 Selection result report (รายงานผล ผ่าน / ไม่ผ่าน) (owner, 2026-12-03; branch `selection-report`)
+`/manage/<slug>/selection-report` (buttons "รายงานผล ผ่าน / ไม่ผ่าน" on the manage page — workshops only — and on the roster
+page). Read-only, no new API or migration: `GET /api/manage/:slug` + `/roster` (managers). Owner's choices (2026-12-03):
+**A4 print / PDF**, **pass + not pass**, then (same day) **also the artists not considered yet** (third part, grey; can be switched off; own column in the cover table), **split by category**, columns
+**category and channel** (number, country, channel can be switched off). A4 **portrait** (a list). Cover: counts ผ่าน /
+ไม่ผ่าน / พิจารณาแล้ว (+ ยังไม่พิจารณา), table per category, notes (channels, date, withdrawn among passed). Then part
+"ศิลปินที่ผ่านการพิจารณา" (green) and "ศิลปินที่ไม่ผ่านการพิจารณา" (red), each from a new sheet, a heading per category,
+rows # · เลขที่ (pass part only) · name (Thai with academic title, English below) · country with flag · channel ·
+ผู้ประสานงาน (owner, same day; name only, from the roster's coordinator list, "—" when none).
+Passed sorted by artist number, no number → by name. An artist with works in two categories is listed in both, totals
+count once. Filter by channel (2/4 = expert panel, 1/3 = admin ticks). Optional signature lines at the end. Sheets are
+filled in the browser by measuring (a row that does not fit moves to the next sheet with "(ต่อ)" and the table head;
+headings stay with their first row). Options in localStorage `selection-report:<slug>`. Logic:
+`public/js/selection-report-data.js` (tests/selection-report.test.js). No email/phone in the report.
+
 ## 7. API (all JSON; writes require same-origin)
 
 | Route | Who | Purpose |
