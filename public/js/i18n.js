@@ -164,8 +164,8 @@ const D = {
     // Acceptance page (ลงนามตอบรับ)
     acTitle: 'แบบตอบรับเข้าร่วมโครงการ',
     acFind: 'ค้นหาชื่อของท่าน',
-    acFindHint: 'พิมพ์เลขที่ศิลปินตามจดหมายเชิญ (เช่น 015) หรือชื่ออย่างน้อย 2 ตัวอักษร',
-    acFindPh: 'เลขที่ศิลปิน หรือ ชื่อ',
+    acFindHint: 'พิมพ์ชื่อของท่านอย่างน้อย 2 ตัวอักษร (ภาษาไทยหรืออังกฤษ)',
+    acFindPh: 'ชื่อ',
     acNoMatch: 'ไม่พบชื่อนี้ กรุณาติดต่อผู้ประสานงานของท่าน',
     acSignedTag: 'ตอบรับแล้ว',
     acPick: 'เลือก',
@@ -377,8 +377,8 @@ const D = {
     // Acceptance page (ลงนามตอบรับ)
     acTitle: 'Invitation Reply Form',
     acFind: 'Find your name',
-    acFindHint: 'Type your artist number from the invitation letter (e.g. 015) or at least 2 letters of your name.',
-    acFindPh: 'Artist number or name',
+    acFindHint: 'Type at least 2 letters of your name.',
+    acFindPh: 'Your name',
     acNoMatch: 'No matching name. Please contact your coordinator.',
     acSignedTag: 'replied',
     acPick: 'This is me',
@@ -590,8 +590,8 @@ const D = {
     // Acceptance page (ลงนามตอบรับ)
     acTitle: '邀请回复表',
     acFind: '查找您的姓名',
-    acFindHint: '请输入邀请函上的艺术家编号（如 015）或至少2个字符的姓名。',
-    acFindPh: '艺术家编号或姓名',
+    acFindHint: '请输入至少2个字符的姓名。',
+    acFindPh: '姓名',
     acNoMatch: '未找到该姓名，请联系您的协调人。',
     acSignedTag: '已回复',
     acPick: '选择',

@@ -434,6 +434,11 @@ signature = typed name + tick; English first, also Thai and Chinese; open until 
   search by number ("015", "15") or name; the form shows only number + name (name editable) and the artist records
   everything else (email required; nationality, photo chosen by the artist; blank phone / affiliation keep staff data).
   Nothing else of the artist record is returned publicly (no masked email/phone, no photo).
+- **Register first, numbers after (owner 2026-12-03, replaces the line above):** artists sign without a number,
+  searching by name (number search still works once numbers exist; the hint mentions only the name). After the signing
+  closes, the roster button numbers only artists who are ผ่าน, not withdrawn **and signed** (`accepted_at`;
+  `needsNumber()` in `roster-logic.js`). Late signers (coordinator fills in later, channel 4) get the next numbers at the
+  end when the button is pressed again; numbers given never change.
 - Catalogue artwork (owner 2026-11-20): one earlier artwork per artist, required — title, technique, size, year, optional
   concept, image ≥ 5 MP (Cloudinary folder `work`). Kept in `acceptances.data.work` (with image_url / file id / px), not
   as a `works` row, so it never reaches reviewers or public pages; the catalogue step (part F) reads it from there.

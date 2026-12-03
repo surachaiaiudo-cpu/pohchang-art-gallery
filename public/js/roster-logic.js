@@ -54,13 +54,17 @@ export function compareForNumber(a, b) {
   return n || (a.id - b.id);
 }
 
-// Who gets a number now: selected, not withdrawn, no number yet. Numbers already given never change
-// (withdrawn artists keep theirs, owner 2026-11-14); new ones continue after the highest number.
+// Who gets a number now: selected, not withdrawn, has signed the acceptance (accepted_at; owner 2026-12-03:
+// register first, numbers after the signing closes), no number yet. Numbers already given never change
+// (withdrawn artists keep theirs, owner 2026-11-14); late signers continue after the highest number.
+export const needsNumber = (a) => a.roster === 'selected' && !a.withdrawn && !!a.accepted_at
+  && !(Number.isInteger(a.artist_no) && a.artist_no > 0);
+
 export function planNumbers(artists) {
   const used = artists.map((a) => a.artist_no).filter((n) => Number.isInteger(n) && n > 0);
   let next = used.length ? Math.max(...used) + 1 : 1;
   const todo = artists
-    .filter((a) => a.roster === 'selected' && !a.withdrawn && !(Number.isInteger(a.artist_no) && a.artist_no > 0))
+    .filter(needsNumber)
     .sort(compareForNumber);
   const plan = [];
   for (const a of todo) {

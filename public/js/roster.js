@@ -312,12 +312,15 @@ function wire() {
   });
 
   $('number').addEventListener('click', async () => {
-    const todo = S.artists.filter((a) => a.roster === 'selected' && !a.withdrawn && !a.artist_no).length;
-    if (!todo) { toast('ไม่มีศิลปินที่ผ่านและยังไม่มีเลขที่', 'error'); return; }
+    // same rule as needsNumber() in roster-logic.js (inline so a cached roster-logic.js cannot break this page)
+    const todo = S.artists.filter((a) => a.roster === 'selected' && !a.withdrawn && a.accepted_at && !a.artist_no).length;
+    const unsigned = S.artists.filter((a) => a.roster === 'selected' && !a.withdrawn && !a.accepted_at && !a.artist_no).length;
+    if (!todo) { toast(`ไม่มีศิลปินที่ลงนามตอบรับแล้วและยังไม่มีเลขที่${unsigned ? ` (ยังไม่ลงนาม ${unsigned} ท่าน)` : ''}`, 'error'); return; }
+    const note = unsigned ? `\nผู้ที่ผ่านแต่ยังไม่ลงนาม ${unsigned} ท่าน จะยังไม่ได้เลขที่` : '';
     const has = S.artists.some((a) => a.artist_no);
     const msg = has
-      ? `มีศิลปินที่มีเลขที่แล้ว เลขใหม่ ${todo} ท่านจะต่อท้ายเลขสุดท้าย (ไม่เรียงปนกับเลขเดิม)\nดำเนินการต่อ?`
-      : `ให้เลขที่ 3 หลักกับศิลปินที่ผ่าน ${todo} ท่าน?\nเลขที่ให้แล้วจะไม่เปลี่ยนเอง`;
+      ? `มีศิลปินที่มีเลขที่แล้ว เลขใหม่ ${todo} ท่านจะต่อท้ายเลขสุดท้าย (ไม่เรียงปนกับเลขเดิม)${note}\nดำเนินการต่อ?`
+      : `ให้เลขที่ 3 หลักกับศิลปินที่ลงนามตอบรับแล้ว ${todo} ท่าน?${note}\nเลขที่ให้แล้วจะไม่เปลี่ยนเอง`;
     if (!confirm(msg)) return;
     try {
       const r = await api(`${M}/roster`, { method: 'POST', body: { action: 'number' } });
