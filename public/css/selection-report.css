@@ -1,0 +1,50 @@
+/* Selection result report (ผ่าน / ไม่ผ่าน, owner 2026-12-03): A4 portrait sheets on top of report.css. */
+.sel-paper .sheet { width: 210mm; height: 297mm; padding: 13mm 15mm 0; font-size: 10pt; }
+.sel-body { flex: 1; min-height: 0; overflow: hidden; padding: 4mm 0 3mm; }
+
+/* cover */
+.sel-cover .sel-body { display: flex; flex-direction: column; }
+.sel-cover .cv-logo { margin: 6mm 0 6mm; }
+.sel-cover .cv-title { font-size: 21pt; }
+.sel-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 2mm 0 7mm; }
+.sel-box { border: 0.3mm solid var(--rep-line); border-radius: 1.5mm; padding: 3.5mm 4mm; }
+.sel-box .k { font-size: 8.5pt; color: var(--rep-muted); }
+.sel-box .v { font-size: 22pt; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.sel-box .v small { font-size: 9pt; font-weight: 400; color: var(--rep-muted); }
+.sel-box .s { font-size: 8pt; color: var(--rep-muted); }
+.sel-box.pass { border-color: #2f7d4f; background: #f1f8f3; } .sel-box.pass .v { color: #2f7d4f; }
+.sel-box.fail { border-color: #b4412f; background: #fcf3f1; } .sel-box.fail .v { color: #b4412f; }
+.sel-cover .cv-sum { margin-top: 1mm; }
+.sel-cover .cv-sum .n { width: 22mm; }
+.sel-cover .cv-sum .pass { color: #2f7d4f; font-weight: 600; }
+.sel-cover .cv-sum .fail { color: #b4412f; font-weight: 600; }
+.sel-note { font-size: 8.5pt; color: var(--rep-muted); margin: 4mm 0 0; line-height: 1.55; }
+
+/* lists */
+.sel-part { margin: 0 0 3mm; padding: 2.5mm 4mm; border-radius: 1.2mm; color: #fff; display: flex; justify-content: space-between; align-items: baseline; }
+.sel-part h2 { margin: 0; font-size: 13pt; font-weight: 700; }
+.sel-part span { font-size: 9.5pt; }
+.sel-part.selected { background: #2f7d4f; }
+.sel-part.not_selected { background: #b4412f; }
+.sel-cat { margin: 4mm 0 1.2mm; font-size: 10.5pt; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+.sel-cat .x { font-size: 9pt; }
+.sel-cat .c { font-size: 8.5pt; font-weight: 400; color: var(--rep-muted); white-space: nowrap; }
+.sel-empty { color: var(--rep-muted); margin: 3mm 0 6mm; }
+.sel-t { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.sel-t th, .sel-t td { text-align: left; padding: 1.4mm 1.8mm; border-bottom: 0.25mm solid var(--rep-line); vertical-align: top; }
+.sel-t th { font-size: 8pt; color: var(--rep-muted); font-weight: 600; border-bottom: 0.4mm solid var(--rep-ink); }
+.sel-t .i { width: 9mm; text-align: right; color: var(--rep-muted); font-variant-numeric: tabular-nums; }
+.sel-t .no { width: 14mm; font-variant-numeric: tabular-nums; font-weight: 600; }
+.sel-t .ctry { width: 40mm; }
+.sel-t .ch { width: 32mm; font-size: 8.5pt; }
+.sel-t .nm b { font-weight: 600; }
+.sel-t .nm .x { display: block; font-size: 8.5pt; }
+.sel-t .wd { font-size: 8pt; color: #b4412f; font-weight: 600; margin-left: 1.5mm; }
+
+/* signatures (end of the report) */
+.sel-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; margin-top: 12mm; font-size: 9.5pt; }
+.sel-sign div { text-align: center; line-height: 2.1; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+}
