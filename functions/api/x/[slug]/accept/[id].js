@@ -5,7 +5,7 @@ import { checkTicket } from '../../../../_lib/ticket.js';
 import { enforce } from '../../../../_lib/ratelimit.js';
 import {
   loadAcceptExhibition, acceptWindow, parseReply, coreUpdate, parseJson,
-  MIN_PHOTO_PIXELS, SIGNABLE
+  MIN_PHOTO_PIXELS, SIGNABLE, requireCode
 } from '../../../../_lib/acceptance.js';
 
 async function signable(db, ex, id) {
@@ -18,10 +18,11 @@ async function signable(db, ex, id) {
 
 // GET /api/x/:slug/accept/:id - only the artist number and name (owner 2026-11-20: the artist records the rest).
 // A previous reply is never sent back (anyone can find the name); only whether its images can be kept.
-export const onRequestGet = handle(async ({ env, params }) => {
+export const onRequestGet = handle(async ({ request, env, params }) => {
   const ex = await loadAcceptExhibition(env.DB, params.slug);
   const win = acceptWindow(ex);
   if (!win.open) throw new HttpError(409, win.reason);
+  await requireCode(env.DB, ex, new URL(request.url).searchParams.get('code'), request);
   const a = await signable(env.DB, ex, params.id);
   const done = await env.DB.prepare('SELECT updated_at, data FROM acceptances WHERE artist_id = ?').bind(a.id).first();
   return json({
@@ -43,6 +44,7 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
   if (!win.open) throw new HttpError(409, win.reason);
   const b = await readJson(request);
   await checkTicket(env, request, `${ex.slug}#accept`, b.ticket);
+  await requireCode(db, ex, b.code, request);
   await enforce(db, `accept:${clientIp(request)}`, { limit: 60, windowSec: 3600 });
   const a = await signable(db, ex, params.id);
   const { core, data, signedName, filledBy } = parseReply(b);

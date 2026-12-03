@@ -6,7 +6,8 @@
 // - Anyone may fill it in for the artist (self / coordinator / friend). Signature = typed name + tick.
 // - Nothing but number and name goes to the public page. Blank phone / affiliation / native name keep what staff had.
 import * as v from './validate.js';
-import { bad, notFound } from './http.js';
+import { bad, notFound, HttpError, clientIp } from './http.js';
+import { enforce } from './ratelimit.js';
 import { findBySlug, isPublic } from './exhibitions.js';
 
 export const TITLES = ['mr', 'miss', 'mrs'];
@@ -26,6 +27,20 @@ export function acceptWindow(ex, at = Date.now()) {
   return { open: true, reason: '' };
 }
 
+
+// Access code (owner 2026-12-03): one simple code per exhibition (e.g. "pc20"), told to the artists with the link.
+// Not a password: it only keeps people who just found the link out. Letter case and spaces around it do not matter.
+export const normCode = (s) => String(s ?? '').normalize('NFC').trim().toLowerCase();
+export const codeMatches = (ex, code) => !normCode(ex.accept_code) || normCode(code) === normCode(ex.accept_code);
+
+// Throws 403 { needCode } when the exhibition has a code and `code` is wrong; wrong tries are limited per IP.
+export async function requireCode(db, ex, code, request) {
+  if (codeMatches(ex, code)) return;
+  if (normCode(code)) {
+    await enforce(db, `accept-code:${clientIp(request)}`, { limit: 30, windowSec: 3600 }, 'ใส่รหัสผิดหลายครั้ง กรุณารอสักครู่');
+  }
+  throw new HttpError(403, 'รหัสเข้าหน้าลงนามไม่ถูกต้อง', { needCode: true });
+}
 
 // Search helpers: case-insensitive, spaces collapsed.
 // "15", "015", "No. 015" -> 15 (artist number search); otherwise null.

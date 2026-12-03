@@ -7,7 +7,7 @@
   <title>รายชื่อศิลปิน</title>
   <link rel="stylesheet" href="/css/app.css?v=5">
   <link rel="stylesheet" href="/css/roster.css?v=6">
-  <script type="module" src="/js/roster.js?v=16"></script>
+  <script type="module" src="/js/roster.js?v=17"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -25,6 +25,7 @@
         (อังกฤษ / ไทย / จีน) ใครกรอกให้ก็ได้ ระบบบันทึกว่าใครกรอก · กด “รันเลขที่ศิลปิน” หลังปิดรับ</p>
       <div class="row" style="gap:12px;align-items:flex-end;flex-wrap:wrap">
         <label class="check"><input type="checkbox" id="ac-open"> เปิดให้ลงนาม</label>
+        <div class="field" style="margin:0"><label for="ac-code">รหัสเข้าหน้าลงนาม (เว้นว่าง = ไม่ใช้รหัส)</label><input id="ac-code" type="text" maxlength="40" autocomplete="off" spellcheck="false" style="width:140px"></div>
         <div class="field" style="margin:0"><label for="ac-closes">ลงนามได้ถึงวันที่ (สิ้นวัน เวลาไทย)</label><input id="ac-closes" type="date" style="width:auto"></div>
         <button class="btn btn-sm" type="button" id="ac-save">บันทึก</button>
       </div>
@@ -32,6 +33,7 @@
       <div class="row" style="gap:8px;flex-wrap:wrap"><code id="ac-link" class="ac-link"></code>
         <button class="btn btn-ghost btn-sm" type="button" id="ac-copy">คัดลอกลิงก์</button>
         <a class="btn btn-ghost btn-sm" id="ac-visit" target="_blank" rel="noopener">เปิดดูหน้า</a></div>
+      <p class="small" id="ac-code-line" style="margin:6px 0 0"></p>
     </section>
 
     <section class="card" id="coord-sum" hidden></section>

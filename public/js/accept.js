@@ -21,6 +21,29 @@ let useTurnstile = false;
 // Two uploads: the artist's photo and the catalogue artwork.
 const up = { photo: { busy: false, file: null }, wimg: { busy: false, file: null } };
 let exSeq = 0;
+// Access code (owner 2026-12-03): one code per exhibition, sent with every request; kept for this browser tab.
+let code = '';
+const CODE_KEY = `accept-code:${slug}`;
+const withCode = (path) => (code ? `${path}${path.includes('?') ? '&' : '?'}code=${encodeURIComponent(code)}` : path);
+function showGate(message = '') {
+  code = '';
+  try { sessionStorage.removeItem(CODE_KEY); } catch { /* no storage */ }
+  artist = null;
+  for (const id of ['find', 'form', 'done']) $(id).hidden = true;
+  $('gate').hidden = false;
+  $('code-error').textContent = message;
+  $('code').focus();
+}
+// A wrong / changed code on any request sends the artist back to the code box.
+const codeFailed = (e) => !!(e && e.data && e.data.needCode);
+async function tryCode(value) {
+  code = String(value || '').trim();
+  await api(withCode(`${base}?check=1`));
+  try { sessionStorage.setItem(CODE_KEY, code); } catch { /* no storage */ }
+  $('gate').hidden = true;
+  $('find').hidden = false;
+  $('q').focus();
+}
 
 // ---------------------------------------------------------------- anti-spam ticket (as on the submission form)
 async function getTicket(token) {
@@ -54,7 +77,7 @@ async function search() {
   const seq = ++searchSeq;
   if (q.length < 2 && !/^\d$/.test(q)) { $('results').innerHTML = ''; return; }
   try {
-    const d = await api(`${base}?q=${encodeURIComponent(q)}`);
+    const d = await api(withCode(`${base}?q=${encodeURIComponent(q)}`));
     if (seq !== searchSeq) return;
     $('results').innerHTML = d.results.length
       ? d.results.map((a) => `<li><button type="button" class="ac-hit" data-id="${Number(a.id)}">
@@ -63,6 +86,7 @@ async function search() {
           <span class="btn btn-sm">${esc(t('acPick'))}</span></button></li>`).join('')
       : `<li class="muted">${esc(t('acNoMatch'))}</li>`;
   } catch (e) {
+    if (codeFailed(e)) { showGate(t('acCodeWrong')); return; }
     if (seq === searchSeq) $('results').innerHTML = `<li class="error-text">${esc(localError(e.message))}</li>`;
   }
 }
@@ -94,9 +118,12 @@ function resetDrop(key) {
 
 async function openArtist(id) {
   try {
-    const d = await api(`${base}/${Number(id)}`);
+    const d = await api(withCode(`${base}/${Number(id)}`));
     artist = d.artist;
-  } catch (e) { toast(localError(e.message), 'error'); return; }
+  } catch (e) {
+    if (codeFailed(e)) { showGate(t('acCodeWrong')); return; }
+    toast(localError(e.message), 'error'); return;
+  }
   $('form').reset();
   $('who-no').textContent = fmtNo(artist.artist_no);
   $('who-no').hidden = !artist.artist_no;
@@ -146,7 +173,7 @@ async function handleFile(drop, file) {
   const bar = drop.querySelector('.progress > span');
   const label = drop.querySelector('.drop-text');
   try {
-    const { upload } = await api(`${base}/upload-auth`, { method: 'POST', body: { ticket, kind: drop.dataset.kind } });
+    const { upload } = await api(`${base}/upload-auth`, { method: 'POST', body: { ticket, code, kind: drop.dataset.kind } });
     const fitted = await fitForUpload(file, upload.maxBytes, upload.maxPixels);
     label.textContent = fitted.resized ? t('uploadingResized', { w: fitted.width, h: fitted.height }) : t('uploading');
     const res = await uploadImage(fitted.file, upload, (p) => { bar.style.width = `${p}%`; });
@@ -222,13 +249,14 @@ async function send(e) {
   $('send').textContent = t('sending');
   try {
     await ensureTicket();
-    const d = await api(`${base}/${Number(artist.id)}`, { method: 'POST', body: { ticket, ...data } });
+    const d = await api(`${base}/${Number(artist.id)}`, { method: 'POST', body: { ticket, code, ...data } });
     $('form').hidden = true;
     $('done').hidden = false;
     $('done-text').textContent = `${t('acDoneText', { name: d.name })}${d.again ? ` ${t('acDoneAgain')}` : ''}`;
     window.scrollTo(0, 0);
   } catch (err) {
-    $('form-error').textContent = localError(err.message);
+    // Keep the filled form: only say the code is wrong (the code box would hide the form).
+    $('form-error').textContent = codeFailed(err) ? t('acCodeWrong') : localError(err.message);
     if (err.data && err.data.ticketExpired) ticket = '';
   } finally {
     $('send').disabled = false;
@@ -264,6 +292,16 @@ $('types').addEventListener('change', () => {
 });
 $('followers').addEventListener('input', () => { $('followers-agree-wrap').hidden = !(Number($('followers').value) > 0); });
 $('form').addEventListener('submit', send);
+$('gate-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const value = $('code').value.trim();
+  if (!value) { $('code-error').textContent = t('acCodeHint'); return; }
+  $('code-go').disabled = true;
+  try { await tryCode(value); } catch (err) {
+    code = '';
+    $('code-error').textContent = codeFailed(err) ? t('acCodeWrong') : localError(err.message);
+  } finally { $('code-go').disabled = false; }
+});
 
 async function main() {
   try {
@@ -280,9 +318,15 @@ async function main() {
     }
     $('intro').innerHTML = ex.closes_on ? `<p class="ac-deadline">${esc(t('acReplyBy', { d: fmtDate(ex.closes_on) }))}</p>` : '';
     $('nationality').innerHTML = `<option value="">${esc(t('pickCountry'))}</option>${countryOptions(locale, '', esc)}`;
-    $('find').hidden = false;
     useTurnstile = !!cfg.turnstileSiteKey;
     if (useTurnstile) setupTurnstile(cfg.turnstileSiteKey);
+    if (!ex.needs_code) { $('find').hidden = false; return; }
+    let saved = '';
+    try { saved = sessionStorage.getItem(CODE_KEY) || ''; } catch { /* no storage */ }
+    if (saved) {
+      try { await tryCode(saved); return; } catch { /* ask again */ }
+    }
+    showGate();
   } catch (e) {
     $('intro').innerHTML = `<p class="error-text">${esc(localError(e.message))}</p>`;
   }

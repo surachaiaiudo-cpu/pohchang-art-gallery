@@ -439,6 +439,12 @@ signature = typed name + tick; English first, also Thai and Chinese; open until 
   closes, the roster button numbers only artists who are ผ่าน, not withdrawn **and signed** (`accepted_at`;
   `needsNumber()` in `roster-logic.js`). Late signers (coordinator fills in later, channel 4) get the next numbers at the
   end when the button is pressed again; numbers given never change.
+- **Access code (owner 2026-12-03, option 1 of 3: one code per exhibition; 20th = "pc20"):** `exhibitions.accept_code`
+  (migration 0023, '' = no code). Set in the roster card "หน้าลงนามตอบรับ"; shown there and on `/coord/<slug>` to copy
+  for the artists. The public page asks for it first (kept in sessionStorage for the tab); every public call sends it
+  (`?code=` on GET search / artist, `code` in the POST body and upload-auth) and `requireCode()` answers 403
+  `{ needCode }` when wrong. Case and spaces ignored. Wrong tries limited to 30 / hour / IP. Not a password: anyone who
+  has the invitation can still sign for someone else (options 2 personal code / 3 email code were offered, not chosen).
 - Catalogue artwork (owner 2026-11-20): one earlier artwork per artist, required — title, technique, size, year, optional
   concept, image ≥ 5 MP (Cloudinary folder `work`). Kept in `acceptances.data.work` (with image_url / file id / px), not
   as a `works` row, so it never reaches reviewers or public pages; the catalogue step (part F) reads it from there.

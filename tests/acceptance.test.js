@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { acceptWindow, numberQuery, parseReply, coreUpdate, normSearch } from '../functions/_lib/acceptance.js';
+import { codeMatches, normCode } from '../functions/_lib/acceptance.js';
 
 const good = {
   name_en: 'Somchai Jaidee', name_th: 'สมชาย ใจดี', nationality: 'th', email: 'somchai@example.com', phone: '',
@@ -72,4 +73,15 @@ test('a foreign name kept only in English follows the correction', () => {
 
 test('name search ignores case and extra spaces', () => {
   assert.equal(normSearch('  SomCHAI   Jai '), 'somchai jai');
+});
+
+test('access code: none set = open; otherwise case and spaces do not matter', () => {
+  assert.equal(codeMatches({ accept_code: '' }, ''), true);
+  assert.equal(codeMatches({ accept_code: null }, 'x'), true);
+  assert.equal(codeMatches({ accept_code: 'pc20' }, 'PC20'), true);
+  assert.equal(codeMatches({ accept_code: 'pc20' }, ' pc20 '), true);
+  assert.equal(codeMatches({ accept_code: 'pc20' }, 'pc2'), false);
+  assert.equal(codeMatches({ accept_code: 'pc20' }, ''), false);
+  assert.equal(codeMatches({ accept_code: 'pc20' }, undefined), false);
+  assert.equal(normCode(' PC20 '), 'pc20');
 });

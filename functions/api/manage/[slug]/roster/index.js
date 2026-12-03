@@ -47,7 +47,7 @@ export const onRequestGet = handle(async (context) => {
   for (const r of stages.results || []) workStages[r.stage === 'selection' ? 'selection' : 'exhibit'] += r.n;
   const coordinators = await coordinatorsOf(context.env.DB, ex.id);
   return json({ ok: true, artists: results || [], work_stages: workStages, submit_stage: ex.submit_stage || 'exhibit', coordinators,
-    accept: { open: !!ex.accept_open, closes_on: ex.accept_closes_on || '', state: acceptWindow(ex) } });
+    accept: { open: !!ex.accept_open, closes_on: ex.accept_closes_on || '', code: ex.accept_code || '', state: acceptWindow(ex) } });
 });
 
 // Sheet rows from the browser: at most IMPORT_MAX_ROWS + 10 rows of 30 cells, each cell text up to 600 characters.

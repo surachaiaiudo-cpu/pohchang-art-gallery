@@ -181,6 +181,10 @@ function acceptCard() {
   $('accept-card').hidden = false;
   if (document.activeElement !== $('ac-closes')) $('ac-closes').value = a.closes_on || '';
   $('ac-open').checked = a.open;
+  if (document.activeElement !== $('ac-code')) $('ac-code').value = a.code || '';
+  $('ac-code-line').innerHTML = a.code
+    ? `รหัสเข้าหน้า: <b>${esc(a.code)}</b> (พิมพ์เล็กหรือใหญ่ก็ได้) — ส่งให้ศิลปินพร้อมลิงก์`
+    : '<span class="muted">ไม่ใช้รหัส — ใครมีลิงก์ก็ค้นชื่อได้</span>';
   const url = `${location.origin}/accept/${encodeURIComponent(slug)}?lang=en`;
   $('ac-link').textContent = url;
   $('ac-visit').href = url;
@@ -260,7 +264,7 @@ function wire() {
   $('ac-copy').addEventListener('click', async () => toast(await copyText($('ac-link').textContent) ? 'คัดลอกลิงก์แล้ว' : 'คัดลอกไม่ได้ กรุณาคัดลอกเอง', 'info'));
   $('ac-save').addEventListener('click', async () => {
     try {
-      await api(M, { method: 'PUT', body: { accept_open: $('ac-open').checked, accept_closes_on: $('ac-closes').value } });
+      await api(M, { method: 'PUT', body: { accept_open: $('ac-open').checked, accept_closes_on: $('ac-closes').value, accept_code: $('ac-code').value } });
       toast('บันทึกแล้ว');
       await load();
     } catch (e) { toast(e.message, 'error'); }

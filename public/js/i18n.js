@@ -163,6 +163,10 @@ const D = {
     errGeneric: 'เกิดข้อผิดพลาด',
     // Acceptance page (ลงนามตอบรับ)
     acTitle: 'แบบตอบรับเข้าร่วมโครงการ',
+    acCode: 'รหัสเข้าหน้าลงนาม',
+    acCodeHint: 'กรุณาใส่รหัสที่ได้รับพร้อมจดหมายเชิญ',
+    acCodeGo: 'ต่อไป',
+    acCodeWrong: 'รหัสไม่ถูกต้อง กรุณาตรวจสอบหรือติดต่อผู้ประสานงาน',
     acFind: 'ค้นหาชื่อของท่าน',
     acFindHint: 'พิมพ์ชื่อของท่านอย่างน้อย 2 ตัวอักษร (ภาษาไทยหรืออังกฤษ)',
     acFindPh: 'ชื่อ',
@@ -376,6 +380,10 @@ const D = {
     errGeneric: 'Something went wrong',
     // Acceptance page (ลงนามตอบรับ)
     acTitle: 'Invitation Reply Form',
+    acCode: 'Access code',
+    acCodeHint: 'Please enter the code given with your invitation.',
+    acCodeGo: 'Continue',
+    acCodeWrong: 'Incorrect code. Please check it or contact your coordinator.',
     acFind: 'Find your name',
     acFindHint: 'Type at least 2 letters of your name.',
     acFindPh: 'Your name',
@@ -589,6 +597,10 @@ const D = {
     errGeneric: '出现错误',
     // Acceptance page (ลงนามตอบรับ)
     acTitle: '邀请回复表',
+    acCode: '访问码',
+    acCodeHint: '请输入随邀请函提供的访问码。',
+    acCodeGo: '继续',
+    acCodeWrong: '访问码不正确，请核对或联系您的协调人。',
     acFind: '查找您的姓名',
     acFindHint: '请输入至少2个字符的姓名。',
     acFindPh: '姓名',

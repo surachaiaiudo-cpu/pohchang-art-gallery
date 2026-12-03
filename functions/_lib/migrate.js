@@ -268,6 +268,14 @@ const STEPS = [
          OR id IN (SELECT exhibition_id FROM acceptances))`,
       "INSERT OR IGNORE INTO site_settings (key, value) VALUES ('migration:0022_kind_workshops', '{}')"
     ]
+  },
+  {
+    // Acceptance page access code (owner, 2026-12-03): one simple code per exhibition; '' = none.
+    name: '0023_accept_code',
+    needed: async (db) => !(await db.prepare(
+      "SELECT 1 AS x FROM pragma_table_info('exhibitions') WHERE name = 'accept_code'"
+    ).first()),
+    sql: ["ALTER TABLE exhibitions ADD COLUMN accept_code TEXT NOT NULL DEFAULT ''"]
   }
 ];
 
