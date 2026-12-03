@@ -39,8 +39,9 @@
 .sel-t th { font-size: 8pt; color: var(--rep-muted); font-weight: 600; border-bottom: 0.4mm solid var(--rep-ink); }
 .sel-t .i { width: 9mm; text-align: right; color: var(--rep-muted); font-variant-numeric: tabular-nums; }
 .sel-t .no { width: 14mm; font-variant-numeric: tabular-nums; font-weight: 600; }
-.sel-t .ctry { width: 40mm; }
-.sel-t .ch { width: 32mm; font-size: 8.5pt; }
+.sel-t .ctry { width: 31mm; }
+.sel-t .ch { width: 27mm; font-size: 8.5pt; }
+.sel-t .co { width: 32mm; font-size: 8.5pt; overflow-wrap: anywhere; }
 .sel-t .nm b { font-weight: 600; }
 .sel-t .nm .x { display: block; font-size: 8.5pt; }
 .sel-t .wd { font-size: 8pt; color: #b4412f; font-weight: 600; margin-left: 1.5mm; }

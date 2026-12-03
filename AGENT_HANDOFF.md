@@ -447,7 +447,8 @@ page). Read-only, no new API or migration: `GET /api/manage/:slug` + `/roster` (
 **category and channel** (number, country, channel can be switched off). A4 **portrait** (a list). Cover: counts ผ่าน /
 ไม่ผ่าน / พิจารณาแล้ว (+ ยังไม่พิจารณา), table per category, notes (channels, date, withdrawn among passed). Then part
 "ศิลปินที่ผ่านการพิจารณา" (green) and "ศิลปินที่ไม่ผ่านการพิจารณา" (red), each from a new sheet, a heading per category,
-rows # · เลขที่ (pass part only) · name (Thai with academic title, English below) · country with flag · channel.
+rows # · เลขที่ (pass part only) · name (Thai with academic title, English below) · country with flag · channel ·
+ผู้ประสานงาน (owner, same day; name only, from the roster's coordinator list, "—" when none).
 Passed sorted by artist number, no number → by name. An artist with works in two categories is listed in both, totals
 count once. Filter by channel (2/4 = expert panel, 1/3 = admin ticks). Optional signature lines at the end. Sheets are
 filled in the browser by measuring (a row that does not fit moves to the next sheet with "(ต่อ)" and the table head;

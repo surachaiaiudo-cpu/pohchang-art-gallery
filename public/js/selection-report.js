@@ -18,7 +18,8 @@ const SHEET_W_MM = 210;
 const COLS = [
   { key: 'no', label: 'เลขที่ศิลปิน' },
   { key: 'country', label: 'ประเทศ' },
-  { key: 'channel', label: 'ช่องทาง' }
+  { key: 'channel', label: 'ช่องทาง' },
+  { key: 'coord', label: 'ผู้ประสานงาน' }
 ];
 const LAYOUT = [
   { key: 'cover', label: 'หน้าแรกสรุปยอด' },
@@ -28,10 +29,10 @@ const LAYOUT = [
 ];
 
 const S = {
-  ex: null, artists: [],
+  ex: null, artists: [], coords: new Map(),
   o: {
     channels: CHANNEL_FILTERS.map((c) => c.key),
-    cols: { no: true, country: true, channel: true },
+    cols: { no: true, country: true, channel: true, coord: true },
     layout: { cover: true, pending: true, logo: true, sign: true }
   }
 };
@@ -101,14 +102,14 @@ const showNo = (part) => S.o.cols.no && part.key === 'selected';
 function tableHead(part) {
   const c = S.o.cols;
   return `<thead><tr><th class="i">#</th>${showNo(part) ? '<th class="no">เลขที่</th>' : ''}<th class="nm">ชื่อศิลปิน</th>
-    ${c.country ? '<th class="ctry">ประเทศ</th>' : ''}${c.channel ? '<th class="ch">ช่องทาง</th>' : ''}</tr></thead>`;
+    ${c.country ? '<th class="ctry">ประเทศ</th>' : ''}${c.channel ? '<th class="ch">ช่องทาง</th>' : ''}${c.coord ? '<th class="co">ผู้ประสานงาน</th>' : ''}</tr></thead>`;
 }
 function rowHtml(a, i, part) {
   const c = S.o.cols;
   const n = displayName(a);
   return `<tr><td class="i">${i + 1}</td>${showNo(part) ? `<td class="no">${esc(a.no || '—')}</td>` : ''}
     <td class="nm"><b>${esc(n.main)}</b>${n.second ? `<span class="x">${esc(n.second)}</span>` : ''}</td>
-    ${c.country ? `<td class="ctry">${place(a)}</td>` : ''}${c.channel ? `<td class="ch">${esc(CHANNEL_SHORT[Number(a.channel) || 0])}</td>` : ''}</tr>`;
+    ${c.country ? `<td class="ctry">${place(a)}</td>` : ''}${c.channel ? `<td class="ch">${esc(CHANNEL_SHORT[Number(a.channel) || 0])}</td>` : ''}${c.coord ? `<td class="co">${esc(S.coords.get(a.coordinator_id) || '—')}</td>` : ''}</tr>`;
 }
 const partHtml = (p) => `<div class="sel-part ${p.key}"><h2>${esc(p.label)}</h2><span>${p.total} ท่าน</span></div>`;
 const catHtml = (b, cont) => `<div class="sel-cat"><span>${catName(b.cat)}${cont ? ' <span class="x">(ต่อ)</span>' : ''}</span><span class="c">${b.part.short} ${b.n} ท่าน</span></div>`;
@@ -261,6 +262,8 @@ function bind() {
     document.title = `${REPORT_NAME} · ${exTitle()}`;
     const r = await api(`${M}/roster`);
     S.artists = r.artists || [];
+    // Coordinator names only (the list also carries emails, which never go into the report).
+    S.coords = new Map((r.coordinators || []).map((c) => [c.id, c.name]));
   } catch (err) {
     $('ex-sub').textContent = err.message;
     toast(err.message, 'error');
