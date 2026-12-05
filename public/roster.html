@@ -7,7 +7,7 @@
   <title>รายชื่อศิลปิน</title>
   <link rel="stylesheet" href="/css/app.css?v=5">
   <link rel="stylesheet" href="/css/roster.css?v=6">
-  <script type="module" src="/js/roster.js?v=17"></script>
+  <script type="module" src="/js/roster.js?v=18"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -114,7 +114,7 @@
         <p class="small" id="im-summary" style="margin:12px 0 8px"></p>
         <div class="table-wrap" style="max-height:55vh">
           <table class="ro-table">
-            <thead><tr><th scope="col">แถว</th><th scope="col">ผล</th><th scope="col">ชื่อ</th><th scope="col">ประเทศ</th><th scope="col">ช่องทาง</th><th scope="col">สถานะ</th><th scope="col">อีเมล / โทร / สังกัด</th></tr></thead>
+            <thead><tr><th scope="col">แถว</th><th scope="col">ผล</th><th scope="col">ชื่อ</th><th scope="col">ประเทศ</th><th scope="col">ช่องทาง / กลุ่มงาน</th><th scope="col">สถานะ</th><th scope="col">อีเมล / โทร / สังกัด</th></tr></thead>
             <tbody id="im-rows"></tbody>
           </table>
         </div>
@@ -138,6 +138,7 @@
           <div class="field"><label for="a-aff">สังกัด</label><input id="a-aff" type="text" maxlength="300"></div>
           <div class="field"><label for="a-channel">ช่องทาง</label><select id="a-channel"></select></div>
           <div class="field"><label for="a-roster">สถานะการคัดเลือก</label><select id="a-roster"></select></div>
+          <div class="field"><label for="a-cat">กลุ่มงาน</label><select id="a-cat"></select><span class="hint">เช่น ผู้ทรงคุณวุฒิของโครงการ สำหรับศิลปินรับเชิญ</span></div>
         </div>
         <button class="btn" type="submit">เพิ่มเข้ารายชื่อ</button>
       </form>

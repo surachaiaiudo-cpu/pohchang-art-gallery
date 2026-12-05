@@ -182,6 +182,11 @@ closed** (`submitAccess()` in exhibitions.js, used by ticket / upload-auth / sub
 sent only in invited groups gets channel 1. They never reach the expert panel (review list and vote skip them) or the
 expert-panel report (`buildReport()` drops them); they stay in the selection report / roster as the first group. Staff
 submissions are audited as `submission.staff` with the user. Saving settings keeps the `*` (manage.js `catText`).
+**Work group on the roster (owner, same day):** migration `0024_artist_category` adds `artists.category` ('' = none;
+validated against the list by `categoryOf()` in `_lib/roster.js`, any th/en/zh label). Chosen in "เพิ่มศิลปินเอง",
+per row (select in the column "กลุ่มงาน", groups of the works listed below it) and in the Excel import (column
+"กลุ่มงาน / Category", unknown group = error row; template updated). Roster API `categories` = chosen group first, then the
+works' groups (owner: show all together) → roster filter and selection report follow.
 
 ### 6.5b Techniques and the exhibition filters (owner's decisions, 2026-10-21)
 `exhibitions.techniques`: one group per line, `ไทย | English | 中文` (default 15 in `techniques.js`: oil, acrylic,

@@ -1,5 +1,6 @@
 import * as v from './validate.js';
 import { bad } from './http.js';
+import { parseCategories } from './categories.js';
 import { ROSTER_KEYS } from '../../public/js/roster-logic.js';
 
 // Artist fields an admin / exhibition manager may type for an artist added by hand (channels 1 and 3).
@@ -36,6 +37,22 @@ export async function coordinatorOf(db, exhibitionId, value) {
   return id;
 }
 
+// Work group chosen for an artist (owner, 2026-12-05): '' or a group of the exhibition's list (its first label).
+export function categoryOf(ex, value) {
+  const t = String(value ?? '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  const c = matchCategory(parseCategories(ex.categories), t);
+  if (!c) throw bad(`ไม่มีกลุ่มงาน “${t}” ในนิทรรศการนี้`);
+  return c;
+}
+// Any label (Thai / English / Chinese), letter case and spaces ignored -> the stored name, or null.
+export function matchCategory(list, text) {
+  const n = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const t = n(text);
+  const c = list.find((x) => [x.name, x.en, x.zh].some((l) => l && n(l) === t));
+  return c ? c.name : null;
+}
+
 // ---------------------------------------------------------------- import from Excel (owner, 2026-11-17)
 // The browser reads the first sheet (public/js/xlsx-read.js) and sends its rows as strings; the server
 // finds the header row, maps the columns, checks every row and reports, before anything is saved.
@@ -54,7 +71,8 @@ const HEADERS = {
   channel: ['ช่องทาง', 'channel'],
   roster: ['สถานะ', 'สถานะการคัดเลือก', 'status'],
   roster_note: ['หมายเหตุ', 'note', 'notes', 'remark', 'remarks'],
-  coordinator: ['ผู้ประสานงาน', 'coordinator', 'contactperson']
+  coordinator: ['ผู้ประสานงาน', 'coordinator', 'contactperson'],
+  category: ['กลุ่มงาน', 'category', 'workgroup', 'group']
 };
 export const normHeader = (s) => String(s || '').toLowerCase().normalize('NFKC')
   .replace(/\(.*?\)/g, '').replace(/[\s.,:;'’"*_\-–—()[\]]/g, '');
@@ -104,7 +122,7 @@ export function parseRoster(text) {
 
 // rows: string[][] from the sheet; existing: artists already in the exhibition ({ id, name_th, name_en }).
 // -> { header: [...keys], rows: [{ line, artist, channel, roster, roster_note, errors: [], duplicate: null | {...} }] }
-export function parseImport(rows, existing, { matchCountry, normName, coordinators = [] }) {
+export function parseImport(rows, existing, { matchCountry, normName, coordinators = [], categories = [] }) {
   const head = findHeader(rows);
   if (!head) throw new Error('ไม่พบหัวตาราง: ต้องมีคอลัมน์ "ชื่อ-นามสกุล" (หรือ Name) ใน 10 แถวแรก');
   const get = (r, k) => (head.map[k] === undefined ? '' : String(r[head.map[k]] ?? '').trim());
@@ -150,6 +168,13 @@ export function parseImport(rows, existing, { matchCountry, normName, coordinato
       const c = coordinators.find((x) => x.email.toLowerCase() === t || String(x.name || '').toLowerCase().replace(/\s+/g, ' ') === t);
       if (c) coordinator_id = c.id; else errors.push(`ไม่พบผู้ประสานงานชื่อ “${coordText}” (ต้องเป็นผู้ประสานงานของนิทรรศการนี้)`);
     }
+    // Work group column (owner, 2026-12-05): any label of a group in the exhibition's list.
+    const catText = get(r, 'category');
+    let category = '';
+    if (catText) {
+      category = matchCategory(categories, catText) || '';
+      if (!category) errors.push(`ไม่มีกลุ่มงาน “${catText}” ในนิทรรศการนี้`);
+    }
     const names = [artist.name_th, artist.name_en].map(normName).filter(Boolean);
     let duplicate = null;
     for (const n of names) {
@@ -159,7 +184,7 @@ export function parseImport(rows, existing, { matchCountry, normName, coordinato
       if (f) { duplicate = { where: 'file', line: f }; break; }
     }
     for (const n of names) if (!inFile.has(n)) inFile.set(n, i + 1);
-    out.push({ line: i + 1, artist, channel: channel ?? 0, roster: roster ?? '', roster_note, coordinator_id, errors, duplicate });
+    out.push({ line: i + 1, artist, channel: channel ?? 0, roster: roster ?? '', roster_note, coordinator_id, category, errors, duplicate });
   }
   if (out.length > IMPORT_MAX_ROWS) throw new Error(`นำเข้าได้ครั้งละไม่เกิน ${IMPORT_MAX_ROWS} คน (ไฟล์นี้มี ${out.length})`);
   return { header: Object.keys(head.map), headerLine: head.index + 1, rows: out };

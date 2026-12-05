@@ -4,10 +4,11 @@ import { requireManager, audit } from '../../../../_lib/exhibitions.js';
 import { normName } from '../../../../_lib/artist-match.js';
 import * as v from '../../../../_lib/validate.js';
 import { STAGE_KEYS, planNumbers } from '../../../../../public/js/roster-logic.js';
-import { ROSTER_ARTIST_TEXT, channelOf, rosterOf, parseImport, IMPORT_MAX_ROWS, coordinatorsOf, coordinatorOf } from '../../../../_lib/roster.js';
+import { ROSTER_ARTIST_TEXT, channelOf, rosterOf, categoryOf, parseImport, IMPORT_MAX_ROWS, coordinatorsOf, coordinatorOf } from '../../../../_lib/roster.js';
 import { matchCountry } from '../../../../_lib/import-old.js';
 import { acceptWindow } from '../../../../_lib/acceptance.js';
 import { isCountryCode } from '../../../../../public/js/countries.js';
+import { parseCategories } from '../../../../_lib/categories.js';
 
 
 // GET /api/manage/:slug/roster - every artist of the exhibition with channel, status, number and work counts.
@@ -16,7 +17,7 @@ export const onRequestGet = handle(async (context) => {
   const { ex } = await requireManager(context);
   const { results } = await context.env.DB.prepare(
     `SELECT a.id, a.name_th, a.name_en, a.name_zh, a.academic_title_th, a.email, a.phone, a.nationality, a.affiliation,
-            a.channel, a.roster, a.artist_no, a.withdrawn, a.roster_note, a.created_at,
+            a.channel, a.roster, a.artist_no, a.category, a.withdrawn, a.roster_note, a.created_at,
             a.coordinator_id, a.notified_at, a.accepted_at, a.accepted_by,
             (SELECT c.times FROM acceptances c WHERE c.artist_id = a.id) AS accept_times,
             (SELECT c.changes != '[]' FROM acceptances c WHERE c.artist_id = a.id) AS accept_changed,
@@ -42,7 +43,11 @@ export const onRequestGet = handle(async (context) => {
     if (!byArtist.has(r.artist_id)) byArtist.set(r.artist_id, []);
     byArtist.get(r.artist_id).push(r.category || '');
   }
-  for (const a of results || []) a.categories = byArtist.get(a.id) || [];
+  // The group chosen on the roster (owner, 2026-12-05) comes first, then the groups of the works (all shown together).
+  for (const a of results || []) {
+    const fromWorks = byArtist.get(a.id) || [];
+    a.categories = a.category ? [a.category, ...fromWorks.filter((c) => c !== a.category)] : fromWorks;
+  }
   const workStages = { exhibit: 0, selection: 0 };
   for (const r of stages.results || []) workStages[r.stage === 'selection' ? 'selection' : 'exhibit'] += r.n;
   const coordinators = await coordinatorsOf(context.env.DB, ex.id);
@@ -65,7 +70,7 @@ const countryOf = (text) => {
 const ids = (list) => (Array.isArray(list) ? list : []).slice(0, 1000).map((i) => v.int(i, { field: 'id', min: 1 }));
 
 // POST /api/manage/:slug/roster
-//   { action: 'add', artist: {...}, channel, roster, force? }      add an artist by hand (channels 1 and 3)
+//   { action: 'add', artist: {...}, channel, roster, category?, force? }      add an artist by hand (channels 1 and 3)
 //   { action: 'set', ids: [], channel?, roster? }                   change many artists at once
 //   { action: 'number' }                                            give numbers to selected artists who signed the acceptance, without one
 //   { action: 'clear_numbers' }                                     (admin) remove every number, to run again
@@ -83,16 +88,17 @@ export const onRequestPost = handle(async (context) => {
     const { results } = await db.prepare('SELECT id, name_th, name_en FROM artists WHERE exhibition_id = ?').bind(ex.id).all();
     let parsed;
     try {
-      parsed = parseImport(rows, results || [], { matchCountry: countryOf, normName, coordinators: await coordinatorsOf(db, ex.id) });
+      parsed = parseImport(rows, results || [], { matchCountry: countryOf, normName, coordinators: await coordinatorsOf(db, ex.id),
+        categories: parseCategories(ex.categories) });
     } catch (err) { throw bad(err.message); }
     if (action === 'import_preview') return json({ ok: true, ...parsed });
     const force = new Set((Array.isArray(b.force_lines) ? b.force_lines : []).map(Number));
     const take = parsed.rows.filter((r) => !r.errors.length && (!r.duplicate || force.has(r.line)));
     const stmts = take.map((r) => db.prepare(
-      `INSERT INTO artists (exhibition_id, name_th, name_en, academic_title_th, email, phone, nationality, affiliation, channel, roster, roster_note, coordinator_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO artists (exhibition_id, name_th, name_en, academic_title_th, email, phone, nationality, affiliation, channel, roster, roster_note, coordinator_id, category)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(ex.id, r.artist.name_th, r.artist.name_en, r.artist.academic_title_th, r.artist.email, r.artist.phone,
-      r.artist.nationality, r.artist.affiliation, r.channel, r.roster, r.roster_note, r.coordinator_id || null));
+      r.artist.nationality, r.artist.affiliation, r.channel, r.roster, r.roster_note, r.coordinator_id || null, r.category || ''));
     for (let i = 0; i < stmts.length; i += 100) await db.batch(stmts.slice(i, i + 100));
     await audit(db, ex.id, actorOf(user), 'roster.import', { added: take.length, rows: parsed.rows.length });
     return json({ ok: true, added: take.length, skipped: parsed.rows.length - take.length });
@@ -106,6 +112,7 @@ export const onRequestPost = handle(async (context) => {
     artist.nationality = v.country(a.nationality);
     const channel = channelOf(b.channel ?? 0);
     const roster = rosterOf(b.roster ?? '');
+    const category = categoryOf(ex, b.category);
     if (!b.force) {
       const { results } = await db.prepare('SELECT id, name_th, name_en FROM artists WHERE exhibition_id = ?').bind(ex.id).all();
       // Any of the new names against any name already in the list (Thai and English are often swapped).
@@ -114,11 +121,11 @@ export const onRequestPost = handle(async (context) => {
       if (same) return json({ ok: false, duplicate: { id: same.id, name_th: same.name_th, name_en: same.name_en }, error: 'มีศิลปินชื่อนี้ในรายชื่อแล้ว' }, { status: 409 });
     }
     const res = await db.prepare(
-      `INSERT INTO artists (exhibition_id, name_th, name_en, name_zh, academic_title_th, email, phone, nationality, affiliation, channel, roster)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO artists (exhibition_id, name_th, name_en, name_zh, academic_title_th, email, phone, nationality, affiliation, channel, roster, category)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(ex.id, artist.name_th, artist.name_en, artist.name_zh, artist.academic_title_th, artist.email, artist.phone,
-      artist.nationality, artist.affiliation, channel, roster).run();
-    await audit(db, ex.id, actorOf(user), 'roster.add', { artistId: res.meta.last_row_id, channel, roster });
+      artist.nationality, artist.affiliation, channel, roster, category).run();
+    await audit(db, ex.id, actorOf(user), 'roster.add', { artistId: res.meta.last_row_id, channel, roster, category });
     return json({ ok: true, id: res.meta.last_row_id }, { status: 201 });
   }
 
