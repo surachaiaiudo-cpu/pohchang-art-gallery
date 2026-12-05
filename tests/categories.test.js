@@ -40,3 +40,19 @@ test('categories carry English and Chinese labels; works store the first (Thai) 
   assert.equal(normalizeCategories(DEFAULT_CATEGORIES), DEFAULT_CATEGORIES);
   assert.equal(normalizeCategories('ภาพถ่าย |  | 摄影'), 'ภาพถ่าย |  | 摄影');
 });
+
+test('invited group: "*" line, first in the list, hidden from the public form, kept when saved', async () => {
+  const { parseCategories, formatCategories, normalizeCategories, publicCategories, isInvited, invitedNames } = await import('../functions/_lib/categories.js');
+  const text = 'จิตรกรรม | Painting | 绘画\n* ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家\nประติมากรรม';
+  const list = parseCategories(text);
+  assert.deepEqual(list.map((c) => c.name), ['ผู้ทรงคุณวุฒิของโครงการ', 'จิตรกรรม', 'ประติมากรรม']);
+  assert.equal(list[0].invited, true);
+  assert.equal(list[0].en, 'Invited Artists');
+  assert.equal(list[1].invited, false);
+  assert.deepEqual(publicCategories(list).map((c) => c.name), ['จิตรกรรม', 'ประติมากรรม']);
+  assert.ok(isInvited(list, 'ผู้ทรงคุณวุฒิของโครงการ'));
+  assert.ok(!isInvited(list, 'จิตรกรรม'));
+  assert.deepEqual([...invitedNames(list)], ['ผู้ทรงคุณวุฒิของโครงการ']);
+  assert.equal(formatCategories(list).split('\n')[0], '* ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家');
+  assert.equal(normalizeCategories(formatCategories(list)), formatCategories(list));
+});

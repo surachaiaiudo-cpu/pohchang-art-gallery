@@ -270,8 +270,17 @@ async function onSubmit(e) {
 
 async function main() {
   try {
-    const [{ exhibition }, cfg] = await Promise.all([api(`/api/x/${encodeURIComponent(slug)}`), api('/api/config')]);
+    const [{ exhibition }, cfg, me] = await Promise.all([
+      api(`/api/x/${encodeURIComponent(slug)}`), api('/api/config'),
+      api(`/api/x/${encodeURIComponent(slug)}/staff`).catch(() => ({ staff: false }))
+    ]);
     ex = exhibition;
+    // Signed-in admins / managers (owner, 2026-12-05) may always send works, also for the invited groups
+    // (e.g. ผู้ทรงคุณวุฒิของโครงการ); everyone else never sees those groups.
+    const staff = !!me.staff;
+    const publicOpen = !!ex.submission.open;
+    if (staff) ex.submission = { ...ex.submission, open: !!me.open, reason: me.reason || ex.submission.reason };
+    else ex.categories = (ex.categories || []).filter((c) => !c.invited);
     applyTheme(ex);
     const title = pick(ex, 'title');
     document.title = `${t('submit')} — ${title}`;
@@ -286,11 +295,14 @@ async function main() {
     const catList = cats.map((c) => (c.subs.length
       ? `${catName(cats, c.name)} (${c.subs.map((s) => subName(cats, c.name, s)).join(', ')})`
       : catName(cats, c.name))).join(' · ');
-    $('intro').innerHTML = '';
+    $('intro').innerHTML = staff
+      ? `<div class="notice">โหมดผู้ดูแล: คุณเข้าสู่ระบบเป็นผู้ดูแลนิทรรศการนี้ จึงส่งผลงานแทนศิลปินได้แม้ปิดรับแล้ว และเลือกกลุ่มรับเชิญได้${(ex.categories || []).some((c) => c.invited) ? ` (${esc(ex.categories.filter((c) => c.invited).map((c) => c.name).join(', '))}) — ผลงานกลุ่มนี้ไม่ต้องคัดเลือก ไม่ส่งผู้ทรงคุณวุฒิ และขึ้นหน้าเว็บเมื่อเปิดสวิตช์ "จัดแสดง"` : ''}<br>ส่งให้ศิลปินที่อยู่ในรายชื่อแล้ว: พิมพ์ชื่อให้ตรงกับในรายชื่อ (และอีเมลเดียวกัน ถ้าในรายชื่อมีอีเมล) ผลงานจะเข้าไปอยู่กับศิลปินคนนั้น และรูปศิลปินที่อัปโหลดจะแทนรูปเดิม</div>`
+      : '';
     $('aside').innerHTML = `
       <div class="aside-card aside-dark">
-        <span class="status-pill" style="justify-self:start">${esc(t('acceptingNow'))}</span>
-        ${ex.submission_closes_at ? `<span class="soft">${esc(t('closesLabel'))}</span>
+        ${publicOpen ? '' : '<span class="status-pill" style="justify-self:start">โหมดผู้ดูแล</span><span class="soft">ปิดรับสำหรับบุคคลทั่วไปแล้ว ผู้ดูแลยังส่งผลงานได้</span>'}
+        ${publicOpen ? `<span class="status-pill" style="justify-self:start">${esc(t('acceptingNow'))}</span>` : ''}
+        ${publicOpen && ex.submission_closes_at ? `<span class="soft">${esc(t('closesLabel'))}</span>
           <span class="big">${esc(fmtDate(ex.submission_closes_at))}</span>
           <span class="soft">${esc(t('atTime', { time: fmtTime(ex.submission_closes_at) }))}</span>` : ''}
       </div>

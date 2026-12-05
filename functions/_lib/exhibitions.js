@@ -1,7 +1,7 @@
 // Exhibition lookup and access control. Every exhibition-scoped endpoint goes through
 // loadExhibition / requireManager so exhibition_id is always resolved in one place.
 import { forbidden, notFound } from './http.js';
-import { requireUser } from './auth.js';
+import { requireUser, currentUser } from './auth.js';
 import { parseCategories } from './categories.js';
 import { parseTechniques } from './techniques.js';
 
@@ -84,6 +84,17 @@ export function submissionWindow(ex, at = Date.now()) {
   }
   if (!hasStorage(ex)) return { open: false, phase: 'none', reason: 'นิทรรศการยังไม่ได้ตั้งค่าที่เก็บรูป' };
   return { open: true, phase: 'open', reason: '' };
+}
+
+// Who may use the submission form right now (owner, 2026-12-05): everyone while the call is open; a signed-in admin or
+// manager of the exhibition always (even when closed), so they can send works for invited artists. -> { open, staff, user, reason }
+export async function submitAccess(db, request, ex) {
+  const win = submissionWindow(ex);
+  const user = await currentUser(db, request);
+  const staff = !!(user && !user.mustChangePassword && await canManage(db, user, ex.id));
+  if (win.open) return { open: true, staff, user: staff ? user : null, reason: '' };
+  if (staff && hasStorage(ex)) return { open: true, staff, user, reason: '' };
+  return { open: false, staff, user: null, reason: staff ? 'นิทรรศการยังไม่ได้ตั้งค่าที่เก็บรูป' : win.reason };
 }
 
 // Kind of event (owner, 2026-11-20): an exhibition to view, or a workshop (artists selected and invited, then their

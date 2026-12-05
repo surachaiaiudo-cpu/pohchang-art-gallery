@@ -4,6 +4,10 @@
 //   จิตรกรรม | Painting | 绘画
 //   Mixed media technique | Mixed media technique | 综合材料技法: 2D | 2D | 平面 (2D), 3D
 // An empty list means the exhibition does not ask for a category.
+// A line starting with "*" is an invited group (กลุ่มรับเชิญ, owner 2026-12-05: "ผู้ทรงคุณวุฒิของโครงการ" = artists
+// invited by the college, no committee): hidden from the public form (only signed-in managers see it there), its works
+// are shown at once and never go to the expert panel. Invited groups always come first in the list.
+//   * ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家
 import { bad } from './http.js';
 
 export const DEFAULT_CATEGORIES_V1 = [
@@ -42,7 +46,9 @@ function itemText({ name, en, zh }) {
 export function parseCategories(text) {
   const out = [];
   const seen = new Set();
-  for (const line of String(text || '').split(/\r?\n/)) {
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const invited = /^\s*\*/.test(raw);
+    const line = invited ? raw.replace(/^\s*\*\s*/, '') : raw;
     const i = line.indexOf(':');
     const head = item(i >= 0 ? line.slice(0, i) : line);
     if (!head.name || seen.has(head.name) || out.length >= MAX_CATS) continue;
@@ -57,13 +63,19 @@ export function parseCategories(text) {
         }
       }
     }
-    out.push({ ...head, subs, subLabels });
+    out.push({ ...head, invited, subs, subLabels });
   }
-  return out;
+  // Invited groups first (owner, 2026-12-05), otherwise the order typed.
+  return [...out.filter((c) => c.invited), ...out.filter((c) => !c.invited)];
 }
 
+// What the public submission form offers: everything but the invited groups.
+export const publicCategories = (list) => list.filter((c) => !c.invited);
+export const invitedNames = (list) => new Set(list.filter((c) => c.invited).map((c) => c.name));
+export const isInvited = (list, category) => list.some((c) => c.invited && c.name === category);
+
 export const formatCategories = (list) => list.map((c) => {
-  const head = itemText(c);
+  const head = (c.invited ? '* ' : '') + itemText(c);
   if (!c.subs.length) return head;
   return `${head}: ${c.subs.map((s) => itemText({ name: s, ...(c.subLabels[s] || {}) })).join(', ')}`;
 }).join('\n');

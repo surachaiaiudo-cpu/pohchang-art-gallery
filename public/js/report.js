@@ -80,7 +80,9 @@ function renderControls() {
 }
 
 function renderCats() {
-  const cats = categoryOrder(S.ex.categories, S.works).filter((c) => S.works.some((w) => String(w.category || '').trim() === c.key));
+  const invited = new Set((S.ex.categories || []).filter((c) => c.invited).map((c) => c.name));
+  const cats = categoryOrder(S.ex.categories, S.works)
+    .filter((c) => !invited.has(c.key) && S.works.some((w) => String(w.category || '').trim() === c.key));
   if (S.o.cat !== '*' && !cats.some((c) => c.key === S.o.cat)) S.o.cat = '*';
   $('o-cat').innerHTML = `<option value="*">ทุกกลุ่มงาน</option>${cats.map((c) => `<option value="${esc(c.key)}"${c.key === S.o.cat ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}`;
 }

@@ -14,7 +14,7 @@ test('reads the first sheet of the template (header only)', async () => {
   assert.equal(rows.length, 1);
   assert.equal(rows[0][0], 'ชื่อ-นามสกุล (ภาษาหลัก) *');
   const h = findHeader(rows);
-  assert.deepEqual(Object.keys(h.map), ['name_th', 'name_en', 'academic_title_th', 'nationality', 'email', 'phone', 'affiliation', 'channel', 'roster', 'roster_note', 'coordinator']);
+  assert.deepEqual(Object.keys(h.map), ['name_th', 'name_en', 'academic_title_th', 'nationality', 'email', 'phone', 'affiliation', 'channel', 'roster', 'roster_note', 'coordinator', 'category']);
 });
 
 test('reads a filled sheet and checks every row', async () => {
@@ -63,4 +63,18 @@ test('coordinator column: name or email of a coordinator of the exhibition', () 
   const rows = [['ชื่อ', 'ผู้ประสานงาน / Coordinator'], ['A', 'อ.สมศรี  ใจดี'], ['B', 'COORD@x.org'], ['C', 'someone else'], ['D', '']];
   const r = parseImport(rows, [], { ...deps, coordinators: [{ id: 7, name: 'อ.สมศรี ใจดี', email: 'coord@x.org' }] });
   assert.deepEqual(r.rows.map((x) => [x.coordinator_id, x.errors.length]), [[7, 0], [7, 0], [null, 1], [null, 0]]);
+});
+
+test('work group column (owner 2026-12-05): any label of the list, unknown = error', async () => {
+  const { parseCategories } = await import('../functions/_lib/categories.js');
+  const { categoryOf } = await import('../functions/_lib/roster.js');
+  const text = 'จิตรกรรม | Painting\n* ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家';
+  const rows = [['ชื่อ', 'กลุ่มงาน / Category'], ['ก', 'invited  artists'], ['ข', 'จิตรกรรม'], ['ค', 'ปั้น'], ['ง', '']];
+  const r = parseImport(rows, [], { ...deps, categories: parseCategories(text) });
+  assert.deepEqual(r.rows.map((x) => x.category), ['ผู้ทรงคุณวุฒิของโครงการ', 'จิตรกรรม', '', '']);
+  assert.equal(r.rows[2].errors.length, 1);
+  assert.equal(r.rows[3].errors.length, 0);
+  assert.equal(categoryOf({ categories: text }, '特邀艺术家'), 'ผู้ทรงคุณวุฒิของโครงการ');
+  assert.equal(categoryOf({ categories: text }, ''), '');
+  assert.throws(() => categoryOf({ categories: text }, 'ปั้น'));
 });

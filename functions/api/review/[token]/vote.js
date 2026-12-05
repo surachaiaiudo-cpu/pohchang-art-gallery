@@ -3,6 +3,7 @@ import { loadReviewer } from '../../../_lib/reviewer.js';
 import { recompute, reviewOpen } from '../../../_lib/review.js';
 import { audit } from '../../../_lib/exhibitions.js';
 import * as v from '../../../_lib/validate.js';
+import { parseCategories, isInvited } from '../../../_lib/categories.js';
 
 // POST /api/review/:token/vote { work_id, decision: approve|reject|abstain|null, comment? }
 // decision null clears the vote. Votes can change until the deadline.
@@ -15,9 +16,9 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
   const b = await readJson(request);
   const workId = v.int(b.work_id, { field: 'ผลงาน', min: 1 });
   const work = await db.prepare(
-    "SELECT id FROM works WHERE id = ? AND exhibition_id = ? AND status = 'shown' AND deleted_at IS NULL"
+    "SELECT id, category FROM works WHERE id = ? AND exhibition_id = ? AND status = 'shown' AND deleted_at IS NULL"
   ).bind(workId, ex.id).first();
-  if (!work) throw notFound('ไม่พบผลงาน');
+  if (!work || isInvited(parseCategories(ex.categories), work.category)) throw notFound('ไม่พบผลงาน');
   if (b.decision === null) {
     await db.prepare('DELETE FROM votes WHERE work_id = ? AND reviewer_id = ?').bind(workId, reviewer.id).run();
   } else {

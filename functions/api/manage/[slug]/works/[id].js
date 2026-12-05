@@ -4,7 +4,7 @@ import { requireManager, audit } from '../../../../_lib/exhibitions.js';
 import { verifyUploadedFile, deleteFile } from '../../../../_lib/storage.js';
 import { recompute } from '../../../../_lib/review.js';
 import * as v from '../../../../_lib/validate.js';
-import { parseCategories, checkCategory } from '../../../../_lib/categories.js';
+import { parseCategories, checkCategory, isInvited } from '../../../../_lib/categories.js';
 import { parseTechniques, checkTechnique } from '../../../../_lib/techniques.js';
 
 async function loadWork(db, ex, id) {
@@ -51,7 +51,11 @@ export const onRequestPut = handle(async (context) => {
   for (const [k, opts] of Object.entries(WORK_TEXT)) if (b[k] !== undefined) set[k] = v.text(b[k], opts);
   for (const [k, field] of Object.entries(WORK_LONG)) if (b[k] !== undefined) set[k] = v.longText(b[k], { field });
   if (b.category !== undefined || b.subcategory !== undefined) {
-    Object.assign(set, checkCategory(parseCategories(ex.categories), b.category ?? work.category, b.subcategory ?? work.subcategory));
+    const cats = parseCategories(ex.categories);
+    Object.assign(set, checkCategory(cats, b.category ?? work.category, b.subcategory ?? work.subcategory));
+    // Moved into / out of an invited group (owner, 2026-12-05): invited works wait for the exhibition to be on view.
+    if (isInvited(cats, set.category) && work.stage !== 'invited') set.stage = 'invited';
+    else if (!isInvited(cats, set.category) && work.stage === 'invited') set.stage = 'exhibit';
   }
   if (b.technique_group !== undefined) set.technique_group = checkTechnique(parseTechniques(ex.techniques), b.technique_group, { required: false });
   if (b.video_url !== undefined) set.video_url = v.httpsUrl(b.video_url, { field: 'ลิงก์วิดีโอ' });

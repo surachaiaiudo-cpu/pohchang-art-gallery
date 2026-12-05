@@ -173,6 +173,31 @@ Back office stays Thai.
 `Mixed media technique | Mixed media technique | 综合材料技法: 2D | 2D | 平面 (2D), วิดีโออาร์ต | Video art | 录像艺术`.
 Works store the first label. Default list (6 groups) in `categories.js`. A sub-type containing วิดีโอ/video
 requires a video link. Empty text = no categories.
+**Invited group (owner, 2026-12-05; branch `invited-group`):** a line starting with `*` is an invited group, e.g.
+`* ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家` (artists invited by the college, no committee). Parsed with
+`invited: true` and always put first (list order, roster filter, selection report). Hidden from the public submission
+form; a signed-in admin / manager of the exhibition sees it there and **may always use the form, even when the call is
+closed** (`submitAccess()` in exhibitions.js, used by ticket / upload-auth / submit; `GET /api/x/:slug/staff`; form shows
+"โหมดผู้ดูแล"). Works sent in an invited group: status `shown`, **stage `invited`** = off the public pages until the exhibition's
+`on_view` switch is on (`PUBLIC_STAGE_SQL` in `_lib/public.js`, used by the exhibition page, work page + prev/next and
+the lobby; owner 2026-12-05 "ซ่อนไว้ก่อน"); moving a work into / out of an invited group in the work editor sets / clears
+that stage; "stage_all" on the roster leaves invited works alone. When staff send for an artist already on the roster
+(same name, and same email when it has one) a new artist photo replaces the old one (owner, same day); a new artist
+sent only in invited groups gets channel 1. They never reach the expert panel (review list and vote skip them) or the
+expert-panel report (`buildReport()` drops them); they stay in the selection report / roster as the first group. Staff
+submissions are audited as `submission.staff` with the user. Saving settings keeps the `*` (manage.js `catText`).
+**Work group on the roster (owner, same day):** migration `0024_artist_category` adds `artists.category` ('' = none;
+validated against the list by `categoryOf()` in `_lib/roster.js`, any th/en/zh label). Chosen in "เพิ่มศิลปินเอง",
+per row (select in the column "กลุ่มงาน", groups of the works listed below it) and in the Excel import (column
+"กลุ่มงาน / Category", unknown group = error row; template updated). Roster API `categories` = chosen group first, then the
+works' groups (owner: show all together) → roster filter and selection report follow.
+**Artist panel on the roster (owner, 2026-12-05):** clicking a name opens a right-hand drawer (`public/js/artist-panel.js`,
+admins + managers only, as the whole roster page): edit every artist field incl. names th/en/zh, academic titles,
+bios th/en/zh; upload / change / remove the artist photo (`PUT /roster/:id { avatar_file }`, old file deleted, storage
+counted); the artist's works (thumbnail, group, status, stage) with "แก้ไข" → `/manage/<slug>?work=<id>` (opens the work
+editor); "เพิ่มผลงาน" → `POST /api/manage/:slug/roster/:id/works`: same result as the submission form (owner's choice):
+invited group → shown + stage invited; others → submitted + stage from `submit_stage`; no per-artist limit; audited
+`work.add`. `GET /roster/:id` returns the artist + works.
 
 ### 6.5b Techniques and the exhibition filters (owner's decisions, 2026-10-21)
 `exhibitions.techniques`: one group per line, `ไทย | English | 中文` (default 15 in `techniques.js`: oil, acrylic,

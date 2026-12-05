@@ -53,7 +53,9 @@ const workOrder = (a, b) => (a.display_order - b.display_order) || (a.id - b.id)
 // Each work gets `no` ("001" …), numbered through the whole report in printed order.
 // An artist with works in two categories appears in both sections.
 export function buildReport(works, { categories = [], status = 'all', cat = null, artistOrder = 'name', lang = 'th' } = {}) {
-  const pool = works.filter((w) => !w.deleted_at && (status === 'all' || w.status === status));
+  // Works of an invited group (ผู้ทรงคุณวุฒิของโครงการ, owner 2026-12-05) are not judged by the panel: left out.
+  const invited = new Set((categories || []).filter((c) => c.invited).map((c) => c.name));
+  const pool = works.filter((w) => !w.deleted_at && (status === 'all' || w.status === status) && !invited.has(clean(w.category)));
   const cats = categoryOrder(categories, pool).filter((c) => cat === null || cat === undefined || cat === '*' || c.key === cat);
   let n = 0;
   const allArtists = new Set();

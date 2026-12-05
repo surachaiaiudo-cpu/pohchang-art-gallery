@@ -276,6 +276,14 @@ const STEPS = [
       "SELECT 1 AS x FROM pragma_table_info('exhibitions') WHERE name = 'accept_code'"
     ).first()),
     sql: ["ALTER TABLE exhibitions ADD COLUMN accept_code TEXT NOT NULL DEFAULT ''"]
+  },
+  {
+    // Work group chosen for an artist on the roster (owner, 2026-12-05); '' = none.
+    name: '0024_artist_category',
+    needed: async (db) => !(await db.prepare(
+      "SELECT 1 AS x FROM pragma_table_info('artists') WHERE name = 'category'"
+    ).first()),
+    sql: ["ALTER TABLE artists ADD COLUMN category TEXT NOT NULL DEFAULT ''"]
   }
 ];
 
