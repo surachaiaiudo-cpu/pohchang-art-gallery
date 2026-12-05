@@ -178,7 +178,11 @@ requires a video link. Empty text = no categories.
 `invited: true` and always put first (list order, roster filter, selection report). Hidden from the public submission
 form; a signed-in admin / manager of the exhibition sees it there and **may always use the form, even when the call is
 closed** (`submitAccess()` in exhibitions.js, used by ticket / upload-auth / submit; `GET /api/x/:slug/staff`; form shows
-"โหมดผู้ดูแล"). Works sent in an invited group: status `shown`, stage `exhibit` (never a selection sample); a new artist
+"โหมดผู้ดูแล"). Works sent in an invited group: status `shown`, **stage `invited`** = off the public pages until the exhibition's
+`on_view` switch is on (`PUBLIC_STAGE_SQL` in `_lib/public.js`, used by the exhibition page, work page + prev/next and
+the lobby; owner 2026-12-05 "ซ่อนไว้ก่อน"); moving a work into / out of an invited group in the work editor sets / clears
+that stage; "stage_all" on the roster leaves invited works alone. When staff send for an artist already on the roster
+(same name, and same email when it has one) a new artist photo replaces the old one (owner, same day); a new artist
 sent only in invited groups gets channel 1. They never reach the expert panel (review list and vote skip them) or the
 expert-panel report (`buildReport()` drops them); they stay in the selection report / roster as the first group. Staff
 submissions are audited as `submission.staff` with the user. Saving settings keeps the `*` (manage.js `catText`).

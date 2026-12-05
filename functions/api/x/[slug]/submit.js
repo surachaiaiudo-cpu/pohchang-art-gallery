@@ -96,6 +96,14 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
   }
 
   let artistId = prior ? prior.id : null;
+  // Staff sending for an artist already on the roster (owner, 2026-12-05): a new artist photo replaces the old one.
+  let oldAvatar = '';
+  if (prior && avatar && win.staff) {
+    const cur = await db.prepare('SELECT avatar_file_id FROM artists WHERE id = ?').bind(prior.id).first();
+    oldAvatar = (cur && cur.avatar_file_id) || '';
+    await db.prepare("UPDATE artists SET avatar_url = ?, avatar_file_id = ?, updated_at = datetime('now') WHERE id = ? AND exhibition_id = ?")
+      .bind(avatar.url, avatar.fileId, prior.id, ex.id).run();
+  }
   if (!artistId) {
     const res = await db.prepare(
       `INSERT INTO artists (exhibition_id, name_th, name_en, name_zh, academic_title_th, email, phone, nationality, affiliation, bio_th, bio_en, bio_zh, avatar_url, avatar_file_id)
@@ -118,7 +126,8 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
     w.category, w.subcategory, w.technique_group, w.video_url,
     files[i].url, files[i].fileId, files[i].width, files[i].height, files[i].size, order.m + 10 * (i + 1),
     // Selection-round samples (owner, 2026-11-14) are kept off every public page.
-    !invited[i] && ex.submit_stage === 'selection' ? 'selection' : 'exhibit',
+    // Invited works wait off the public pages until the exhibition is on view (owner, 2026-12-05).
+    invited[i] ? 'invited' : (ex.submit_stage === 'selection' ? 'selection' : 'exhibit'),
     invited[i] ? 'shown' : 'submitted'));
   // A new artist sent only in an invited group is channel 1 (invited directly) on the roster.
   if (!prior && invited.every(Boolean)) {
@@ -126,7 +135,8 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
   }
   stmts.push(db.prepare('UPDATE exhibitions SET storage_bytes = storage_bytes + ? WHERE id = ?').bind(added, ex.id));
   await db.batch(stmts);
+  if (oldAvatar && oldAvatar !== avatar.fileId) await deleteFile(ex, env, oldAvatar);
   await audit(db, ex.id, win.staff ? actorOf(win.user) : 'public', win.staff ? 'submission.staff' : 'submission',
-    { artistId, works: works.length, invited: invited.filter(Boolean).length });
+    { artistId, works: works.length, invited: invited.filter(Boolean).length, photo: !!(prior && avatar && win.staff) });
   return json({ ok: true, received: works.length, name: artist.name_th }, { status: 201 });
 });

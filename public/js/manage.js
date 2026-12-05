@@ -62,7 +62,8 @@ async function uploadFor(kind, file, onProgress) {
 function statusTag(w) {
   const t = { submitted: 'รอคัดกรอง', shown: 'จัดแสดง', rejected: 'ไม่ผ่าน' }[w.status];
   // Selection-round works are never public (owner, 2026-11-14): "shown" only sends them to the panel.
-  const stage = w.stage === 'selection' ? ' <span class="tag tag-needs" title="ผลงานรอบคัดเลือก เห็นเฉพาะผู้ดูแลและผู้ทรงคุณวุฒิ">รอบคัดเลือก · ไม่เผยแพร่</span>' : '';
+  const stage = w.stage === 'selection' ? ' <span class="tag tag-needs" title="ผลงานรอบคัดเลือก เห็นเฉพาะผู้ดูแลและผู้ทรงคุณวุฒิ">รอบคัดเลือก · ไม่เผยแพร่</span>'
+    : w.stage === 'invited' ? ` <span class="tag tag-needs" title="ผลงานกลุ่มรับเชิญ ขึ้นหน้าเว็บเมื่อเปิดสวิตช์ จัดแสดง">${S.ex && S.ex.on_view ? 'รับเชิญ' : 'รับเชิญ · แสดงเมื่อเปิดจัดแสดง'}</span>` : '';
   return `<span class="tag tag-${w.status}">${w.stage === 'selection' && w.status === 'shown' ? 'ส่งผู้ทรงฯ' : t}</span>${stage}`;
 }
 function reviewTag(w) {

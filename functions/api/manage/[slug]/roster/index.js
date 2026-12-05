@@ -169,7 +169,7 @@ export const onRequestPost = handle(async (context) => {
   // stage_all: the owner marks the works already sent (e.g. the 20th's committee samples) as selection round.
   const stage = v.oneOf(b.stage, STAGE_KEYS, { field: 'ประเภทผลงาน' });
   if (b.confirm !== ex.slug) throw bad('กรุณายืนยันด้วยรหัสนิทรรศการ');
-  const r = await db.prepare("UPDATE works SET stage = ?, updated_at = datetime('now') WHERE exhibition_id = ? AND deleted_at IS NULL AND stage != ?")
+  const r = await db.prepare("UPDATE works SET stage = ?, updated_at = datetime('now') WHERE exhibition_id = ? AND deleted_at IS NULL AND stage != ? AND stage != 'invited'")
     .bind(stage, ex.id, stage).run();
   await audit(db, ex.id, actorOf(user), 'roster.stage_all', { stage, count: r.meta.changes || 0 });
   return json({ ok: true, updated: r.meta.changes || 0 });
