@@ -191,6 +191,13 @@ validated against the list by `categoryOf()` in `_lib/roster.js`, any th/en/zh l
 per row (select in the column "กลุ่มงาน", groups of the works listed below it) and in the Excel import (column
 "กลุ่มงาน / Category", unknown group = error row; template updated). Roster API `categories` = chosen group first, then the
 works' groups (owner: show all together) → roster filter and selection report follow.
+**Artist panel on the roster (owner, 2026-12-05):** clicking a name opens a right-hand drawer (`public/js/artist-panel.js`,
+admins + managers only, as the whole roster page): edit every artist field incl. names th/en/zh, academic titles,
+bios th/en/zh; upload / change / remove the artist photo (`PUT /roster/:id { avatar_file }`, old file deleted, storage
+counted); the artist's works (thumbnail, group, status, stage) with "แก้ไข" → `/manage/<slug>?work=<id>` (opens the work
+editor); "เพิ่มผลงาน" → `POST /api/manage/:slug/roster/:id/works`: same result as the submission form (owner's choice):
+invited group → shown + stage invited; others → submitted + stage from `submit_stage`; no per-artist limit; audited
+`work.add`. `GET /roster/:id` returns the artist + works.
 
 ### 6.5b Techniques and the exhibition filters (owner's decisions, 2026-10-21)
 `exhibitions.techniques`: one group per line, `ไทย | English | 中文` (default 15 in `techniques.js`: oil, acrylic,

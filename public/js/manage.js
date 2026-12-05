@@ -690,6 +690,15 @@ async function main() {
     return;
   }
   tabs($('tabs'), onTab);
+  // ?work=<id> (from the artist panel on the roster page, owner 2026-12-05) opens that work's editor.
+  const wanted = Number(new URLSearchParams(location.search).get('work'));
+  if (wanted) {
+    try {
+      const d = await api(`${M}/works?status=all`);
+      const w = (d.works || []).find((x) => x.id === wanted);
+      if (w) workEditor(w); else toast('ไม่พบผลงานนี้', 'error');
+    } catch (err) { toast(err.message, 'error'); }
+  }
 }
 main().catch(() => {});
 

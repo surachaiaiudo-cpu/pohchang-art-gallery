@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex">
   <title>รายชื่อศิลปิน</title>
   <link rel="stylesheet" href="/css/app.css?v=5">
-  <link rel="stylesheet" href="/css/roster.css?v=6">
-  <script type="module" src="/js/roster.js?v=18"></script>
+  <link rel="stylesheet" href="/css/roster.css?v=7">
+  <script type="module" src="/js/roster.js?v=19"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -144,5 +144,11 @@
       </form>
     </details>
   </main>
+
+  <div class="drawer-back" id="ap-back"></div>
+  <aside class="drawer" id="ap" aria-modal="true" role="dialog" aria-labelledby="ap-title">
+    <div class="head"><h2 id="ap-title" style="margin:0"></h2><button class="icon-btn" id="ap-close" type="button" aria-label="ปิด">✕</button></div>
+    <div class="content" id="ap-body"></div>
+  </aside>
 </body>
 </html>

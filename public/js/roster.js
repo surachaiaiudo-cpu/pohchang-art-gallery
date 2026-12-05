@@ -6,6 +6,7 @@ import { showReply } from './acceptance-view.js';
 import { flagImg, countryName, countryOptions } from './countries.js';
 import { CHANNELS, ROSTER, STAGES, formatNo } from './roster-logic.js';
 import { readSpreadsheet } from './xlsx-read.js';
+import { initArtistPanel, openArtistPanel } from './artist-panel.js';
 
 const slug = slugFromPath(1);
 const M = `/api/manage/${encodeURIComponent(slug)}`;
@@ -106,7 +107,7 @@ function rows() {
     return `<tr data-id="${a.id}" class="${a.withdrawn ? 'ro-out' : ''}">
       <td><input type="checkbox" data-sel aria-label="เลือก ${esc(a.name_th)}"${S.sel.has(a.id) ? ' checked' : ''}></td>
       <td class="ro-no"><input type="text" inputmode="numeric" maxlength="3" data-f="artist_no" value="${esc(formatNo(a.artist_no))}" aria-label="เลขที่ศิลปิน ${esc(a.name_th)}" placeholder="—"></td>
-      <td class="ro-name"><b>${esc(fullName(a))}</b><span class="small muted">${flagImg(a.nationality, {}, esc)}${esc(countryName(a.nationality, 'th') || 'ไม่ระบุประเทศ')}${a.affiliation ? ` · ${esc(a.affiliation)}` : ''}</span></td>
+      <td class="ro-name"><button type="button" class="ro-open" data-open-artist="${a.id}" title="ดูรายละเอียด แก้ข้อมูล เพิ่มรูปและผลงาน">${esc(fullName(a))}</button><span class="small muted">${flagImg(a.nationality, {}, esc)}${esc(countryName(a.nationality, 'th') || 'ไม่ระบุประเทศ')}${a.affiliation ? ` · ${esc(a.affiliation)}` : ''}</span></td>
       <td><select data-f="channel" aria-label="ช่องทาง">${opts(CHANNELS, a.channel)}</select></td>
       <td class="ro-pass"><label class="check"><input type="checkbox" data-pass="selected" aria-label="ผ่าน ${esc(a.name_th)}"${a.roster === 'selected' ? ' checked' : ''}> ผ่าน</label>
         <label class="check"><input type="checkbox" data-pass="not_selected" aria-label="ไม่ผ่าน ${esc(a.name_th)}"${a.roster === 'not_selected' ? ' checked' : ''}> ไม่ผ่าน</label></td>
@@ -304,6 +305,10 @@ function wire() {
     }
     if (e.target.dataset.f) saveField(a, e.target.dataset.f, e.target);
   });
+  $('rows').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-open-artist]');
+    if (b) openArtistPanel(Number(b.dataset.openArtist));
+  });
   $('rows').addEventListener('click', async (e) => {
     if (!e.target.matches('[data-del]')) return;
     const a = S.artists.find((x) => x.id === Number(e.target.closest('tr').dataset.id));
@@ -498,6 +503,7 @@ function wireImport() {
     $('clear-numbers').hidden = S.me.user.role !== 'admin';
     wire();
     wireImport();
+    initArtistPanel({ M, ex: S.ex, onChange: load });
     await load();
     $('b-coord').innerHTML = `<option value="*">— ผู้ประสานงาน (ไม่เปลี่ยน) —</option><option value="">ไม่มีผู้ประสานงาน</option>${S.coords
       .map((c) => `<option value="${c.id}">${esc(c.name)}${c.manager ? ' (ผู้ดูแล)' : ''}</option>`).join('')}`;
