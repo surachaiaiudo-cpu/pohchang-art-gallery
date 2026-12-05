@@ -173,6 +173,15 @@ Back office stays Thai.
 `Mixed media technique | Mixed media technique | 综合材料技法: 2D | 2D | 平面 (2D), วิดีโออาร์ต | Video art | 录像艺术`.
 Works store the first label. Default list (6 groups) in `categories.js`. A sub-type containing วิดีโอ/video
 requires a video link. Empty text = no categories.
+**Invited group (owner, 2026-12-05; branch `invited-group`):** a line starting with `*` is an invited group, e.g.
+`* ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家` (artists invited by the college, no committee). Parsed with
+`invited: true` and always put first (list order, roster filter, selection report). Hidden from the public submission
+form; a signed-in admin / manager of the exhibition sees it there and **may always use the form, even when the call is
+closed** (`submitAccess()` in exhibitions.js, used by ticket / upload-auth / submit; `GET /api/x/:slug/staff`; form shows
+"โหมดผู้ดูแล"). Works sent in an invited group: status `shown`, stage `exhibit` (never a selection sample); a new artist
+sent only in invited groups gets channel 1. They never reach the expert panel (review list and vote skip them) or the
+expert-panel report (`buildReport()` drops them); they stay in the selection report / roster as the first group. Staff
+submissions are audited as `submission.staff` with the user. Saving settings keeps the `*` (manage.js `catText`).
 
 ### 6.5b Techniques and the exhibition filters (owner's decisions, 2026-10-21)
 `exhibitions.techniques`: one group per line, `ไทย | English | 中文` (default 15 in `techniques.js`: oil, acrylic,

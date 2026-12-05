@@ -16,7 +16,7 @@ const catLabel = (w) => [w.category, w.subcategory].filter(Boolean).join(' · ')
 // Same text format as functions/_lib/categories.js formatCategories (keeps the EN / 中文 labels).
 const labelled = ({ name, en, zh }) => (zh ? `${name} | ${en || ''} | ${zh}` : en ? `${name} | ${en}` : name);
 const catText = (list) => list.map((c) => {
-  const head = labelled(c);
+  const head = (c.invited ? '* ' : '') + labelled(c);
   if (!c.subs.length) return head;
   return `${head}: ${c.subs.map((s) => labelled({ name: s, ...((c.subLabels || {})[s] || {}) })).join(', ')}`;
 }).join('\n');

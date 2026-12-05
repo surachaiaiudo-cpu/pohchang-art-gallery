@@ -79,3 +79,14 @@ test('Thai and foreign artists, countries sorted by Thai name, artists counted o
   assert.equal(s.foreign.artists, 3);
   assert.deepEqual(s.foreign.list.map((c) => [c.name, c.artists, c.works]), [['ญี่ปุ่น', 1, 2], ['เวียดนาม', 1, 1], ['ไม่ระบุประเทศ', 1, 1]]);
 });
+
+test('expert report leaves out works of an invited group', () => {
+  const cats = [{ name: 'ผู้ทรงคุณวุฒิของโครงการ', invited: true, subs: [] }, { name: 'จิตรกรรม', invited: false, subs: [] }];
+  const works = [
+    { id: 1, artist_id: 1, category: 'ผู้ทรงคุณวุฒิของโครงการ', status: 'shown', display_order: 1, artist_name_th: 'ก' },
+    { id: 2, artist_id: 2, category: 'จิตรกรรม', status: 'shown', display_order: 2, artist_name_th: 'ข' }
+  ];
+  const rep = buildReport(works, { categories: cats });
+  assert.deepEqual(rep.sections.map((s) => s.cat.name), ['จิตรกรรม']);
+  assert.equal(rep.total.works, 1);
+});

@@ -1,7 +1,7 @@
 import { handle, json } from '../../../_lib/http.js';
 import { loadReviewer } from '../../../_lib/reviewer.js';
 import { reviewOpen } from '../../../_lib/review.js';
-import { parseCategories } from '../../../_lib/categories.js';
+import { parseCategories, invitedNames } from '../../../_lib/categories.js';
 
 // GET /api/review/:token - the works this reviewer judges and their own votes so far.
 export const onRequestGet = handle(async ({ request, env, params }) => {
@@ -21,6 +21,8 @@ export const onRequestGet = handle(async ({ request, env, params }) => {
     db.prepare('SELECT work_id, decision, comment FROM votes WHERE reviewer_id = ?').bind(reviewer.id),
     db.prepare("UPDATE reviewers SET last_seen_at = datetime('now') WHERE id = ?").bind(reviewer.id)
   ]);
+  // Works of an invited group (ผู้ทรงคุณวุฒิของโครงการ, owner 2026-12-05) never go to the panel.
+  const skip = invitedNames(parseCategories(ex.categories));
   const votes = Object.fromEntries((mine.results || []).map((v) => [v.work_id, { decision: v.decision, comment: v.comment }]));
   return json({
     ok: true,
@@ -30,10 +32,10 @@ export const onRequestGet = handle(async ({ request, env, params }) => {
       review_deadline: ex.review_deadline, review_threshold: ex.review_threshold,
       review_panel_size: ex.review_panel_size, review_blind: blind,
       badge_label_th: ex.badge_label_th, badge_label_en: ex.badge_label_en, badge_label_zh: ex.badge_label_zh || '',
-      categories: parseCategories(ex.categories)
+      categories: parseCategories(ex.categories).filter((c) => !c.invited)
     },
     open: reviewOpen(ex),
-    works: (works.results || []).map((w) => (blind
+    works: (works.results || []).filter((w) => !skip.has(w.category)).map((w) => (blind
       ? { ...w, artist_name_th: '', artist_name_en: '', artist_name_zh: '', academic_title_th: '', affiliation: '' }
       : w)),
     votes
