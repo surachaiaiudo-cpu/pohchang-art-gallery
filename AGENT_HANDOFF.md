@@ -198,6 +198,19 @@ counted); the artist's works (thumbnail, group, status, stage) with "แก้�
 editor); "เพิ่มผลงาน" → `POST /api/manage/:slug/roster/:id/works`: same result as the submission form (owner's choice):
 invited group → shown + stage invited; others → submitted + stage from `submit_stage`; no per-artist limit; audited
 `work.add`. `GET /roster/:id` returns the artist + works.
+**Faculty group (owner, 2026-12-06; branch `faculty-group`):** a line starting with `**` (e.g.
+`** อาจารย์วิทยาลัยเพาะช่าง | Poh-Chang Artists`) is an invited group (`invited: true`, all of the above applies) with
+`faculty: true`. The artists fill in the form themselves through its own link `/e/<slug>/submit?group=faculty` (plain link,
+owner's choice; **always open**, no sign-in, independent of the open call; shown under the category hint in manage
+settings). `submitAccess(db, request, ex, { group })`: group `faculty` + a `**` group + storage → open, `faculty: true`;
+ticket / upload-auth / submit read `group` from the body, `/staff?group=faculty` answers `faculty`. Through that link only
+the `**` groups can be chosen. A work in a `**` group (form or artist panel "เพิ่มผลงาน") makes the artist pass at once:
+`roster = 'selected'`, channel 5 when the channel is still 0, `artists.category` = that group when empty. **Channel 5
+= อาจารย์วิทยาลัยเพาะช่าง** (roster-logic CHANNELS, `channelOf` 0–5, Excel import `parseChannel` 5 / อาจารย์ / เพาะช่าง,
+template dropdown, selection-report short label + filter) so faculty artists can be counted apart. Audited
+`submission.faculty`. Not covered: moving a work into the group in the work editor, or choosing the group in
+"เพิ่มศิลปินเอง", does not change pass / channel (staff set those there). Old code read `**` as a name starting with `*`, so
+the line is added only once this code is live.
 
 ### 6.5b Techniques and the exhibition filters (owner's decisions, 2026-10-21)
 `exhibitions.techniques`: one group per line, `ไทย | English | 中文` (default 15 in `techniques.js`: oil, acrylic,

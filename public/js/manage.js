@@ -16,7 +16,7 @@ const catLabel = (w) => [w.category, w.subcategory].filter(Boolean).join(' · ')
 // Same text format as functions/_lib/categories.js formatCategories (keeps the EN / 中文 labels).
 const labelled = ({ name, en, zh }) => (zh ? `${name} | ${en || ''} | ${zh}` : en ? `${name} | ${en}` : name);
 const catText = (list) => list.map((c) => {
-  const head = (c.invited ? '* ' : '') + labelled(c);
+  const head = (c.faculty ? '** ' : c.invited ? '* ' : '') + labelled(c);
   if (!c.subs.length) return head;
   return `${head}: ${c.subs.map((s) => labelled({ name: s, ...((c.subLabels || {})[s] || {}) })).join(', ')}`;
 }).join('\n');
@@ -432,6 +432,13 @@ function fillSettings() {
   $('s-closes').value = toLocalInput(ex.submission_closes_at);
   $('s-max').value = ex.max_works_per_artist;
   $('s-categories').value = catText(ex.categories || []);
+  // The faculty link (owner, 2026-12-06), shown once the list has a "**" group.
+  const fac = (ex.categories || []).filter((c) => c.faculty);
+  const facUrl = `${location.origin}/e/${encodeURIComponent(ex.slug)}/submit?group=faculty`;
+  $('faculty-link').hidden = !fac.length;
+  $('faculty-link').innerHTML = fac.length
+    ? `ลิงก์สำหรับ${esc(fac.map((c) => c.name).join(', '))} (ส่งให้ผู้สมัครกลุ่มนี้ เปิดรับตลอด): <a href="${esc(facUrl)}" target="_blank" rel="noopener">${esc(facUrl)}</a>`
+    : '';
   $('s-techniques').value = techText(ex.techniques || []);
   $('sub-state').textContent = ex.submission.open ? 'ขณะนี้เปิดรับผลงานอยู่' : `ขณะนี้ไม่รับผลงาน: ${ex.submission.reason}`;
   $('s-layout').value = ex.layout;

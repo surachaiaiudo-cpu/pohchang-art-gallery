@@ -1,10 +1,10 @@
 import { handle, json, readJson, clientIp, bad, HttpError } from '../../../_lib/http.js';
-import { loadPublicExhibition, submitAccess, audit } from '../../../_lib/exhibitions.js';
+import { loadPublicExhibition, submitAccess, groupOf, audit } from '../../../_lib/exhibitions.js';
 import { verifyUploadedFile, deleteFile } from '../../../_lib/storage.js';
 import { checkTicket } from '../../../_lib/ticket.js';
 import { enforce } from '../../../_lib/ratelimit.js';
 import * as v from '../../../_lib/validate.js';
-import { parseCategories, publicCategories, isInvited, checkCategory, needsVideo } from '../../../_lib/categories.js';
+import { parseCategories, publicCategories, facultyCategories, isInvited, isFaculty, FACULTY_CHANNEL, checkCategory, needsVideo } from '../../../_lib/categories.js';
 import { parseTechniques, checkTechnique } from '../../../_lib/techniques.js';
 import { matchArtist } from '../../../_lib/artist-match.js';
 import { actorOf } from '../../../_lib/auth.js';
@@ -14,9 +14,9 @@ import { actorOf } from '../../../_lib/auth.js';
 export const onRequestPost = handle(async ({ request, env, params }) => {
   const db = env.DB;
   const ex = await loadPublicExhibition(db, params.slug);
-  const win = await submitAccess(db, request, ex);
-  if (!win.open) throw new HttpError(409, win.reason);
   const b = await readJson(request);
+  const win = await submitAccess(db, request, ex, { group: groupOf(b.group) });
+  if (!win.open) throw new HttpError(409, win.reason);
   await checkTicket(env, request, ex.slug, b.ticket);
   await enforce(db, `submit:${clientIp(request)}`, { limit: 60, windowSec: 3600 });
   if (b.consent !== true) throw bad('กรุณายืนยันการยินยอมให้เผยแพร่ผลงาน');
@@ -40,7 +40,8 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
   if (list.length > ex.max_works_per_artist) throw bad(`ส่งได้ไม่เกิน ${ex.max_works_per_artist} ผลงาน`);
   // Invited groups (e.g. ผู้ทรงคุณวุฒิของโครงการ) are offered only to signed-in managers (owner, 2026-12-05).
   const allCats = parseCategories(ex.categories);
-  const cats = win.staff ? allCats : publicCategories(allCats);
+  // Through the faculty link (owner, 2026-12-06) only the faculty groups ("**", e.g. อาจารย์วิทยาลัยเพาะช่าง).
+  const cats = win.faculty ? facultyCategories(allCats) : win.staff ? allCats : publicCategories(allCats);
   // With a technique list the artist picks a group and the text is optional detail ("บนผ้าใบ").
   const techs = parseTechniques(ex.techniques);
   const works = list.map((w, i) => ({
@@ -129,14 +130,23 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
     // Invited works wait off the public pages until the exhibition is on view (owner, 2026-12-05).
     invited[i] ? 'invited' : (ex.submit_stage === 'selection' ? 'selection' : 'exhibit'),
     invited[i] ? 'shown' : 'submitted'));
-  // A new artist sent only in an invited group is channel 1 (invited directly) on the roster.
-  if (!prior && invited.every(Boolean)) {
+  // A work in a faculty group (owner, 2026-12-06): the artist passes at once (roster 'selected'), comes in by channel 5
+  // (unless staff set another channel before) and gets that group on the roster, so faculty artists can be counted apart.
+  const faculty = works.find((w) => isFaculty(allCats, w.category));
+  if (faculty) {
+    stmts.push(db.prepare(
+      `UPDATE artists SET roster = 'selected', channel = CASE WHEN channel = 0 THEN ? ELSE channel END,
+              category = CASE WHEN category = '' THEN ? ELSE category END, updated_at = datetime('now')
+        WHERE id = ? AND exhibition_id = ?`
+    ).bind(FACULTY_CHANNEL, faculty.category, artistId, ex.id));
+  } else if (!prior && invited.every(Boolean)) {
+    // A new artist sent only in an invited group is channel 1 (invited directly) on the roster.
     stmts.push(db.prepare('UPDATE artists SET channel = 1 WHERE id = ? AND exhibition_id = ? AND channel = 0').bind(artistId, ex.id));
   }
   stmts.push(db.prepare('UPDATE exhibitions SET storage_bytes = storage_bytes + ? WHERE id = ?').bind(added, ex.id));
   await db.batch(stmts);
   if (oldAvatar && oldAvatar !== avatar.fileId) await deleteFile(ex, env, oldAvatar);
-  await audit(db, ex.id, win.staff ? actorOf(win.user) : 'public', win.staff ? 'submission.staff' : 'submission',
-    { artistId, works: works.length, invited: invited.filter(Boolean).length, photo: !!(prior && avatar && win.staff) });
+  await audit(db, ex.id, win.staff ? actorOf(win.user) : 'public', win.staff ? 'submission.staff' : win.faculty ? 'submission.faculty' : 'submission',
+    { artistId, works: works.length, faculty: !!faculty, invited: invited.filter(Boolean).length, photo: !!(prior && avatar && win.staff) });
   return json({ ok: true, received: works.length, name: artist.name_th }, { status: 201 });
 });

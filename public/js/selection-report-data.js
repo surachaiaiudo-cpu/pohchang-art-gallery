@@ -16,12 +16,13 @@ export const RESULT_PARTS = [
 export const resultOf = (a) => (a.roster === 'selected' || a.roster === 'not_selected' ? a.roster : 'pending');
 
 // Short channel names for a table column (full names are in roster-logic CHANNELS).
-export const CHANNEL_SHORT = { 0: '—', 1: '1 · เชิญโดยตรง', 2: '2 · กรรมการเสนอ', 3: '3 · MOU', 4: '4 · สมัครเอง' };
+export const CHANNEL_SHORT = { 0: '—', 1: '1 · เชิญโดยตรง', 2: '2 · กรรมการเสนอ', 3: '3 · MOU', 4: '4 · สมัครเอง', 5: '5 · อาจารย์เพาะช่าง' };
 export const CHANNEL_FILTERS = [
   { key: 1, label: '1 · เชิญโดยตรง' },
   { key: 2, label: '2 · กรรมการเสนอ (ผู้ทรงฯ เลือก)' },
   { key: 3, label: '3 · MOU' },
   { key: 4, label: '4 · สมัครเอง (ผู้ทรงฯ เลือก)' },
+  { key: 5, label: '5 · อาจารย์วิทยาลัยเพาะช่าง' },
   { key: 0, label: 'ยังไม่ระบุช่องทาง' }
 ];
 

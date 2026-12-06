@@ -8,6 +8,10 @@
 // invited by the college, no committee): hidden from the public form (only signed-in managers see it there), its works
 // are shown at once and never go to the expert panel. Invited groups always come first in the list.
 //   * ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家
+// A line starting with "**" is a faculty group (owner 2026-12-06: อาจารย์วิทยาลัยเพาะช่าง): an invited group the
+// artists fill in themselves through its own link (/e/<slug>/submit?group=faculty, always open, no sign-in). Its artists
+// pass automatically (roster 'selected') and come in by channel 5, so they can be counted apart.
+//   ** อาจารย์วิทยาลัยเพาะช่าง | Poh-Chang Artists
 import { bad } from './http.js';
 
 export const DEFAULT_CATEGORIES_V1 = [
@@ -48,7 +52,8 @@ export function parseCategories(text) {
   const seen = new Set();
   for (const raw of String(text || '').split(/\r?\n/)) {
     const invited = /^\s*\*/.test(raw);
-    const line = invited ? raw.replace(/^\s*\*\s*/, '') : raw;
+    const faculty = /^\s*\*\s*\*/.test(raw);
+    const line = invited ? raw.replace(/^\s*\*(\s*\*)?\s*/, '') : raw;
     const i = line.indexOf(':');
     const head = item(i >= 0 ? line.slice(0, i) : line);
     if (!head.name || seen.has(head.name) || out.length >= MAX_CATS) continue;
@@ -63,7 +68,7 @@ export function parseCategories(text) {
         }
       }
     }
-    out.push({ ...head, invited, subs, subLabels });
+    out.push({ ...head, invited, faculty, subs, subLabels });
   }
   // Invited groups first (owner, 2026-12-05), otherwise the order typed.
   return [...out.filter((c) => c.invited), ...out.filter((c) => !c.invited)];
@@ -73,9 +78,14 @@ export function parseCategories(text) {
 export const publicCategories = (list) => list.filter((c) => !c.invited);
 export const invitedNames = (list) => new Set(list.filter((c) => c.invited).map((c) => c.name));
 export const isInvited = (list, category) => list.some((c) => c.invited && c.name === category);
+// Faculty groups ("**"): what the separate faculty link offers, and whether a work's group is one.
+export const facultyCategories = (list) => list.filter((c) => c.faculty);
+export const isFaculty = (list, category) => list.some((c) => c.faculty && c.name === category);
+// The channel (roster) of artists who came in through a faculty group.
+export const FACULTY_CHANNEL = 5;
 
 export const formatCategories = (list) => list.map((c) => {
-  const head = (c.invited ? '* ' : '') + itemText(c);
+  const head = (c.faculty ? '** ' : c.invited ? '* ' : '') + itemText(c);
   if (!c.subs.length) return head;
   return `${head}: ${c.subs.map((s) => itemText({ name: s, ...(c.subLabels[s] || {}) })).join(', ')}`;
 }).join('\n');

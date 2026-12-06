@@ -8,7 +8,9 @@ export const CHANNELS = [
   { key: 1, label: '1 · เชิญโดยตรง' },
   { key: 2, label: '2 · กรรมการเสนอ (ผู้ทรงฯ เลือก)' },
   { key: 3, label: '3 · MOU' },
-  { key: 4, label: '4 · สมัครเอง (ผู้ทรงฯ เลือก)' }
+  { key: 4, label: '4 · สมัครเอง (ผู้ทรงฯ เลือก)' },
+  // Faculty of the college (owner, 2026-12-06): through the faculty link, pass automatically, counted apart.
+  { key: 5, label: '5 · อาจารย์วิทยาลัยเพาะช่าง' }
 ];
 export const CHANNEL_KEYS = CHANNELS.map((c) => c.key);
 

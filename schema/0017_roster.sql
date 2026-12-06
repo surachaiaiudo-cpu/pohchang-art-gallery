@@ -1,5 +1,5 @@
 -- Artist roster (owner's workshop process, 2026-11-14). Also applied by migrate.js.
--- channel: 0 not set, 1 invited, 2 committee, 3 MOU, 4 self-applied.
+-- channel: 0 not set, 1 invited, 2 committee, 3 MOU, 4 self-applied (5 = faculty of the college, added 2026-12-06 in code only).
 -- roster: '' | candidate | selected | not_selected. artist_no: เลขที่ศิลปิน (kept when withdrawn).
 ALTER TABLE artists ADD COLUMN channel INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE artists ADD COLUMN roster TEXT NOT NULL DEFAULT '';

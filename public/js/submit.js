@@ -8,6 +8,10 @@ mountSwitcher(document.getElementById('lang'));
 
 const slug = slugFromPath(1);
 const base = `/e/${encodeURIComponent(slug)}`;
+// The faculty link (owner, 2026-12-06): /e/<slug>/submit?group=faculty, for the faculty groups ("**" in the settings,
+// e.g. อาจารย์วิทยาลัยเพาะช่าง) only; always open, the artists pass automatically.
+const group = new URLSearchParams(location.search).get('group') === 'faculty' ? 'faculty' : '';
+let faculty = false;
 let ex = null;
 let ticket = '';
 let useTurnstile = false;
@@ -120,7 +124,7 @@ function addWork() {
 }
 
 async function getTicket(turnstileToken) {
-  const d = await api(`/api/x/${encodeURIComponent(slug)}/ticket`, { method: 'POST', body: { turnstile: turnstileToken || '' } });
+  const d = await api(`/api/x/${encodeURIComponent(slug)}/ticket`, { method: 'POST', body: { turnstile: turnstileToken || '', group } });
   ticket = d.ticket;
 }
 
@@ -170,7 +174,7 @@ async function handleFile(drop, file) {
   const bar = drop.querySelector('.progress > span');
   const label = drop.querySelector('.drop-text');
   try {
-    const { upload } = await api(`/api/x/${encodeURIComponent(slug)}/upload-auth`, { method: 'POST', body: { ticket, kind: drop.dataset.kind } });
+    const { upload } = await api(`/api/x/${encodeURIComponent(slug)}/upload-auth`, { method: 'POST', body: { ticket, kind: drop.dataset.kind, group } });
     const fitted = await fitForUpload(file, upload.maxBytes, upload.maxPixels);
     label.textContent = fitted.resized ? t('uploadingResized', { w: fitted.width, h: fitted.height }) : t('uploading');
     const res = await uploadImage(fitted.file, upload, (p) => { bar.style.width = `${p}%`; });
@@ -252,7 +256,7 @@ async function onSubmit(e) {
   $('send').textContent = t('sending');
   try {
     await ensureTicket();
-    const d = await api(`/api/x/${encodeURIComponent(slug)}/submit`, { method: 'POST', body: { ticket, consent: true, ...data } });
+    const d = await api(`/api/x/${encodeURIComponent(slug)}/submit`, { method: 'POST', body: { ticket, consent: true, group, ...data } });
     $('form').hidden = true;
     $('intro').hidden = true;
     $('done').hidden = false;
@@ -272,14 +276,18 @@ async function main() {
   try {
     const [{ exhibition }, cfg, me] = await Promise.all([
       api(`/api/x/${encodeURIComponent(slug)}`), api('/api/config'),
-      api(`/api/x/${encodeURIComponent(slug)}/staff`).catch(() => ({ staff: false }))
+      api(`/api/x/${encodeURIComponent(slug)}/staff${group ? `?group=${group}` : ''}`).catch(() => ({ staff: false }))
     ]);
     ex = exhibition;
     // Signed-in admins / managers (owner, 2026-12-05) may always send works, also for the invited groups
     // (e.g. ผู้ทรงคุณวุฒิของโครงการ); everyone else never sees those groups.
-    const staff = !!me.staff;
+    faculty = !!me.faculty;
+    const staff = !!me.staff && !faculty;
     const publicOpen = !!ex.submission.open;
-    if (staff) ex.submission = { ...ex.submission, open: !!me.open, reason: me.reason || ex.submission.reason };
+    if (faculty) {
+      ex.submission = { ...ex.submission, open: !!me.open, reason: me.reason || ex.submission.reason };
+      ex.categories = (ex.categories || []).filter((c) => c.faculty);
+    } else if (staff) ex.submission = { ...ex.submission, open: !!me.open, reason: me.reason || ex.submission.reason };
     else ex.categories = (ex.categories || []).filter((c) => !c.invited);
     applyTheme(ex);
     const title = pick(ex, 'title');
@@ -295,14 +303,16 @@ async function main() {
     const catList = cats.map((c) => (c.subs.length
       ? `${catName(cats, c.name)} (${c.subs.map((s) => subName(cats, c.name, s)).join(', ')})`
       : catName(cats, c.name))).join(' · ');
-    $('intro').innerHTML = staff
+    $('intro').innerHTML = faculty
+      ? `<div class="notice">${esc(t('facultyNote', { group: cats.map((c) => catName(cats, c.name)).join(', ') }))}</div>`
+      : staff
       ? `<div class="notice">โหมดผู้ดูแล: คุณเข้าสู่ระบบเป็นผู้ดูแลนิทรรศการนี้ จึงส่งผลงานแทนศิลปินได้แม้ปิดรับแล้ว และเลือกกลุ่มรับเชิญได้${(ex.categories || []).some((c) => c.invited) ? ` (${esc(ex.categories.filter((c) => c.invited).map((c) => c.name).join(', '))}) — ผลงานกลุ่มนี้ไม่ต้องคัดเลือก ไม่ส่งผู้ทรงคุณวุฒิ และขึ้นหน้าเว็บเมื่อเปิดสวิตช์ "จัดแสดง"` : ''}<br>ส่งให้ศิลปินที่อยู่ในรายชื่อแล้ว: พิมพ์ชื่อให้ตรงกับในรายชื่อ (และอีเมลเดียวกัน ถ้าในรายชื่อมีอีเมล) ผลงานจะเข้าไปอยู่กับศิลปินคนนั้น และรูปศิลปินที่อัปโหลดจะแทนรูปเดิม</div>`
       : '';
     $('aside').innerHTML = `
       <div class="aside-card aside-dark">
-        ${publicOpen ? '' : '<span class="status-pill" style="justify-self:start">โหมดผู้ดูแล</span><span class="soft">ปิดรับสำหรับบุคคลทั่วไปแล้ว ผู้ดูแลยังส่งผลงานได้</span>'}
-        ${publicOpen ? `<span class="status-pill" style="justify-self:start">${esc(t('acceptingNow'))}</span>` : ''}
-        ${publicOpen && ex.submission_closes_at ? `<span class="soft">${esc(t('closesLabel'))}</span>
+        ${publicOpen || faculty ? '' : '<span class="status-pill" style="justify-self:start">โหมดผู้ดูแล</span><span class="soft">ปิดรับสำหรับบุคคลทั่วไปแล้ว ผู้ดูแลยังส่งผลงานได้</span>'}
+        ${publicOpen || faculty ? `<span class="status-pill" style="justify-self:start">${esc(t('acceptingNow'))}</span>` : ''}
+        ${publicOpen && !faculty && ex.submission_closes_at ? `<span class="soft">${esc(t('closesLabel'))}</span>
           <span class="big">${esc(fmtDate(ex.submission_closes_at))}</span>
           <span class="soft">${esc(t('atTime', { time: fmtTime(ex.submission_closes_at) }))}</span>` : ''}
       </div>
@@ -311,8 +321,8 @@ async function main() {
         <ul>
           <li>${esc(t('ruleMax', { n: Number(ex.max_works_per_artist) }))}</li>
           <li>${esc(t('fileNote'))}</li>
-          <li>${esc(t('ruleScreen'))}</li>
-          ${ex.review_panel_size ? `<li>${esc(t('ruleBadge', { k: ex.review_threshold, n: ex.review_panel_size, badge: pick(ex, 'badge_label') }))}</li>` : ''}
+          ${faculty ? '' : `<li>${esc(t('ruleScreen'))}</li>`}
+          ${ex.review_panel_size && !faculty ? `<li>${esc(t('ruleBadge', { k: ex.review_threshold, n: ex.review_panel_size, badge: pick(ex, 'badge_label') }))}</li>` : ''}
         </ul>
       </details>
       ${cats.length ? `<div class="aside-card aside-cats"><h2>${esc(t('category'))}</h2><span>${esc(catList)}</span></div>` : ''}`;
