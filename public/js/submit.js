@@ -59,7 +59,9 @@ function syncCategory(k) {
 // With a technique list the artist picks one group and may add their own wording as detail.
 function techniqueFields(k, input) {
   const techs = ex.techniques || [];
-  if (!techs.length) return input('technique_th', 'techniqueReq', { required: true, ph: 'techniquePh' });
+  // English beside Thai is required (exhibition committee, owner 2026-12-06): name, title, technique, concept.
+  if (!techs.length) return input('technique_th', 'techniqueReq', { required: true, ph: 'techniquePh' })
+    + input('technique_en', 'techniqueEn', { required: true, lang: 'en' });
   return `<div class="field"><label for="${k}-technique_group">${esc(t('technique'))} ${req}</label>
       <select id="${k}-technique_group"><option value="">${esc(t('pickTechnique'))}</option>
         ${techs.map((x) => `<option value="${esc(x.name)}">${esc(techName(techs, x.name))}</option>`).join('')}</select></div>
@@ -71,8 +73,8 @@ function workBlock(n) {
   const input = (f, label, { ph = '', required = false, max = 300, lang = '' } = {}) =>
     `<div class="field"><label for="${k}-${f}">${esc(t(label))}${required ? ` ${req}` : ''}</label>
       <input id="${k}-${f}" type="text" maxlength="${max}"${ph ? ` placeholder="${esc(t(ph))}"` : ''}${lang ? ` lang="${lang}"` : ''}></div>`;
-  const area = (f, label, lang = '') =>
-    `<div class="field"><label for="${k}-${f}">${esc(t(label))}</label><textarea id="${k}-${f}" maxlength="4000"${lang ? ` lang="${lang}"` : ''}></textarea></div>`;
+  const area = (f, label, lang = '', required = false) =>
+    `<div class="field"><label for="${k}-${f}">${esc(t(label))}${required ? ` ${req}` : ''}</label><textarea id="${k}-${f}" maxlength="4000"${lang ? ` lang="${lang}"` : ''}></textarea></div>`;
   return `<fieldset class="work-block" data-key="${k}">
     <legend><span class="step-no">2</span><span>${esc(t('workN'))} <span class="wnum"></span></span><span class="muted wof" style="margin-left:auto;font-family:var(--font-body);font-weight:500;font-size:.9rem"></span></legend>
     ${categoryFields(k)}
@@ -85,20 +87,20 @@ function workBlock(n) {
     </div>
     <div class="grid-2">
       ${input('title_th', 'title', { required: true })}
+      ${input('title_en', 'titleEn', { required: true, lang: 'en' })}
       ${techniqueFields(k, input)}
       ${input('dimensions', 'size', { max: 120, ph: 'sizePh' })}
       ${input('year_created', 'year', { max: 20, ph: 'yearPh' })}
     </div>
-    ${area('concept_th', 'concept')}
+    ${area('concept_th', 'concept', '', true)}
+    ${area('concept_en', 'conceptEn', 'en', true)}
     <details class="translations">
-      <summary>${esc(t('translations'))}</summary>
+      <summary>${esc(t('translationsWork'))}</summary>
       <div class="grid-2">
-        ${input('title_en', 'titleEn', { lang: 'en' })}
         ${input('title_zh', 'titleZh', { lang: 'zh-Hans' })}
-        ${input('technique_en', 'techniqueEn', { lang: 'en' })}
+        ${(ex.techniques || []).length ? input('technique_en', 'techniqueEn', { lang: 'en' }) : ''}
         ${input('technique_zh', 'techniqueZh', { lang: 'zh-Hans' })}
       </div>
-      ${area('concept_en', 'conceptEn', 'en')}
       ${area('concept_zh', 'conceptZh', 'zh-Hans')}
     </details>
     <p style="margin:0"><button type="button" class="btn btn-ghost remove-work">${esc(t('removeWork'))}</button></p>
@@ -214,6 +216,7 @@ function collect() {
 
 function validate({ artist, works }) {
   if (!artist.name_th) return ['name_th', t('errName')];
+  if (!artist.name_en) return ['name_en', t('errNameEn')];
   if (!artist.nationality) return ['nationality', t('errNationality')];
   // Email is optional (owner, 2026-11-12); when typed it must look like an email.
   if (artist.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(artist.email)) return ['email', t('errEmail')];
@@ -230,9 +233,15 @@ function validate({ artist, works }) {
     if (uploads[k]?.busy) return [null, t('errBusy', { n })];
     if (!works[i].file) return [null, t('errImage', { n })];
     if (!works[i].title_th) return [`${k}-title_th`, t('errTitle', { n })];
+    if (!works[i].title_en) return [`${k}-title_en`, t('errTitleEn', { n })];
     if ((ex.techniques || []).length) {
       if (!works[i].technique_group) return [`${k}-technique_group`, t('errTechniquePick', { n })];
-    } else if (!works[i].technique_th) return [`${k}-technique_th`, t('errTechnique', { n })];
+    } else {
+      if (!works[i].technique_th) return [`${k}-technique_th`, t('errTechnique', { n })];
+      if (!works[i].technique_en) return [`${k}-technique_en`, t('errTechniqueEn', { n })];
+    }
+    if (!works[i].concept_th) return [`${k}-concept_th`, t('errConcept', { n })];
+    if (!works[i].concept_en) return [`${k}-concept_en`, t('errConceptEn', { n })];
   }
   if (Object.values(uploads).some((u) => u.busy)) return [null, t('errWait')];
   if (!$('consent').checked) return ['consent', t('errConsent')];

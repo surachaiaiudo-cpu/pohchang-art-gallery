@@ -124,6 +124,14 @@ name and the new names were lost (case "เนติ พิเคราะห์
 Layout (2026-10-29): on screens ≤960px the title comes first, then the deadline card and the rules (folded,
 `details.aside-rules`), then the form; the category card is hidden there (the form's chips show the list).
 
+**English required beside Thai (exhibition committee via owner, 2026-12-06; branch `english-required`):** every
+exhibition, every form (public, faculty link, staff mode) and the artist panel "เพิ่มผลงาน": artist name in English
+(`name_en`), work title in English, technique in English (when there is no technique list; with a list the group is
+required and the English detail stays optional), concept in Thai **and** English. The English fields moved out of the
+"optional" box (now Chinese + English bio only). Server checks in `api/x/[slug]/submit.js` and `roster/[id]/works.js`;
+client checks + i18n errors in all three dictionaries. Not changed: bios stay optional; "เพิ่มศิลปินเอง", Excel import,
+artist edits and the work editor do not require English; existing records are not touched.
+
 ### 6.2 Screening and expert panel
 Curators (staff assigned to the exhibition, or admins) screen works in `/manage/<slug>` (shown / rejected).
 Shown works appear publicly at once. Reviewers get personal links `/review/<token>`; `tally()` in

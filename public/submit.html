@@ -24,6 +24,7 @@
         <legend><span class="step-no">1</span><span data-i18n="artistInfo">ข้อมูลศิลปิน</span></legend>
         <div class="grid-2">
           <div class="field"><label for="name_th"><span data-i18n="fullName">ชื่อ-นามสกุล</span> <span class="req">*</span></label><input id="name_th" type="text" required maxlength="200" autocomplete="name"></div>
+          <div class="field"><label for="name_en"><span data-i18n="nameEn">ชื่อ-นามสกุล (ภาษาอังกฤษ)</span> <span class="req">*</span></label><input id="name_en" type="text" required maxlength="200" lang="en"></div>
           <div class="field"><label for="academic_title_th" data-i18n="academicTitle">ตำแหน่งทางวิชาการ / คำนำหน้า</label><input id="academic_title_th" type="text" maxlength="200" data-i18n-ph="academicPh"></div>
           <div class="field"><label for="affiliation" data-i18n="affiliationField">สังกัด / สถาบัน</label><input id="affiliation" type="text" maxlength="300"></div>
           <div class="field"><label for="nationality"><span data-i18n="nationality">สัญชาติ</span> <span class="req">*</span></label><div class="with-flag" id="nat-wrap"><select id="nationality" required autocomplete="country"></select><img id="nat-flag" class="flag" alt="" width="24" height="18" hidden></div></div>
@@ -32,9 +33,8 @@
         </div>
         <div class="field"><label for="bio_th" data-i18n="bio">ประวัติโดยย่อ</label><textarea id="bio_th" maxlength="6000"></textarea></div>
         <details class="translations">
-          <summary data-i18n="translations">ภาษาอังกฤษและภาษาจีน (ไม่บังคับ)</summary>
+          <summary data-i18n="translationsArtist">ประวัติภาษาอังกฤษ และภาษาจีน (ไม่บังคับ)</summary>
           <div class="grid-2">
-            <div class="field"><label for="name_en" data-i18n="nameEn">ชื่อ-นามสกุล (ภาษาอังกฤษ)</label><input id="name_en" type="text" maxlength="200" lang="en"></div>
             <div class="field"><label for="name_zh" data-i18n="nameZh">ชื่อ-นามสกุล (ภาษาจีน)</label><input id="name_zh" type="text" maxlength="200" lang="zh-Hans"></div>
           </div>
           <div class="field"><label for="bio_en" data-i18n="bioEn">ประวัติโดยย่อ (ภาษาอังกฤษ)</label><textarea id="bio_en" maxlength="6000" lang="en"></textarea></div>
