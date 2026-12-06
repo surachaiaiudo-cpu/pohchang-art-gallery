@@ -113,22 +113,23 @@ function render() {
     .map((c) => `<option value="${esc(c.name)}"${a.category === c.name ? ' selected' : ''}>${esc(c.name)}${c.invited ? ' (รับเชิญ)' : ''}</option>`).join('')}</select></div>` : ''}
         <div class="field" id="ap-w-sub-f" hidden><label for="ap-w-subcategory">ประเภท *</label><select id="ap-w-subcategory"></select></div>
         ${field('ap-w-title_th', 'ชื่อผลงาน *', '', { max: 300 })}
-        ${techs.length ? `<div class="field"><label for="ap-w-technique_group">เทคนิค</label><select id="ap-w-technique_group"><option value="">— เลือกเทคนิค —</option>${techs
+        ${field('ap-w-title_en', 'ชื่อผลงานภาษาอังกฤษ *', '', { max: 300 })}
+        ${techs.length ? `<div class="field"><label for="ap-w-technique_group">เทคนิค *</label><select id="ap-w-technique_group"><option value="">— เลือกเทคนิค —</option>${techs
     .map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('')}</select></div>` : ''}
-        ${field('ap-w-technique_th', techs.length ? 'รายละเอียดเทคนิค' : 'เทคนิค', '', { max: 300 })}
+        ${field('ap-w-technique_th', techs.length ? 'รายละเอียดเทคนิค' : 'เทคนิค *', '', { max: 300 })}
+        ${techs.length ? '' : field('ap-w-technique_en', 'เทคนิคภาษาอังกฤษ *', '', { max: 300 })}
         ${field('ap-w-dimensions', 'ขนาด', '', { max: 120 })}
         ${field('ap-w-year_created', 'ปีที่สร้าง', '', { max: 20 })}
       </div>
       <div class="field" id="ap-w-video-f" hidden><label for="ap-w-video_url">ลิงก์วิดีโอ *</label><input id="ap-w-video_url" type="url" maxlength="1000" placeholder="https://"></div>
-      ${area('ap-w-concept_th', 'แนวคิด', '', 4000)}
-      <details><summary>ภาษาอังกฤษและภาษาจีน</summary>
+      ${area('ap-w-concept_th', 'แนวคิด *', '', 4000)}
+      ${area('ap-w-concept_en', 'แนวคิดภาษาอังกฤษ *', '', 4000)}
+      <details><summary>ภาษาจีน (ไม่บังคับ)</summary>
         <div class="grid-2">
-          ${field('ap-w-title_en', 'ชื่อผลงานภาษาอังกฤษ', '', { max: 300 })}
           ${field('ap-w-title_zh', 'ชื่อผลงานภาษาจีน', '', { max: 300 })}
-          ${field('ap-w-technique_en', 'เทคนิคภาษาอังกฤษ', '', { max: 300 })}
+          ${techs.length ? field('ap-w-technique_en', 'รายละเอียดเทคนิคภาษาอังกฤษ', '', { max: 300 }) : ''}
           ${field('ap-w-technique_zh', 'เทคนิคภาษาจีน', '', { max: 300 })}
         </div>
-        ${area('ap-w-concept_en', 'แนวคิดภาษาอังกฤษ', '', 4000)}
         ${area('ap-w-concept_zh', 'แนวคิดภาษาจีน', '', 4000)}
       </details>
       <p class="error-text" id="ap-add-err"></p>
@@ -236,11 +237,17 @@ function wire() {
     const err = (t) => { $('ap-add-err').textContent = t; };
     const cats = ctx.ex.categories || [];
     const c = cats.find((x) => x.name === val('category'));
+    const techs = ctx.ex.techniques || [];
     if (pending.work && pending.work.busy) return err('รอให้อัปโหลดรูปเสร็จก่อน');
     if (!pending.work || !pending.work.file) return err('กรุณาอัปโหลดภาพผลงาน');
     if (cats.length && !c) return err('กรุณาเลือกกลุ่มงาน');
     if (c && c.subs.length && !val('subcategory')) return err('กรุณาเลือกประเภท');
     if (!val('title_th')) return err('กรุณาใส่ชื่อผลงาน');
+    if (!val('title_en')) return err('กรุณาใส่ชื่อผลงานภาษาอังกฤษ');
+    if (techs.length ? !val('technique_group') : !val('technique_th')) return err('กรุณาใส่เทคนิค');
+    if (!techs.length && !val('technique_en')) return err('กรุณาใส่เทคนิคภาษาอังกฤษ');
+    if (!val('concept_th')) return err('กรุณาใส่แนวคิด');
+    if (!val('concept_en')) return err('กรุณาใส่แนวคิดภาษาอังกฤษ');
     if (needsVideo(val('category'), val('subcategory')) && !/^https:\/\/\S+$/.test(val('video_url'))) return err('กรุณาใส่ลิงก์วิดีโอ (https://…)');
     err('');
     const body = { file: pending.work.file };

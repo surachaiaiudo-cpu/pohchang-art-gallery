@@ -24,7 +24,7 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
   const a = b.artist && typeof b.artist === 'object' ? b.artist : {};
   const artist = {
     name_th: v.text(a.name_th, { field: 'ชื่อ-นามสกุล', max: 200, required: true }),
-    name_en: v.text(a.name_en, { field: 'ชื่อภาษาอังกฤษ', max: 200 }),
+    name_en: v.text(a.name_en, { field: 'ชื่อ-นามสกุลภาษาอังกฤษ', max: 200, required: true }), // English required (committee, 2026-12-06)
     name_zh: v.text(a.name_zh, { field: 'ชื่อภาษาจีน', max: 200 }),
     academic_title_th: v.text(a.academic_title_th, { field: 'ตำแหน่งทางวิชาการ', max: 200 }),
     email: v.email(a.email), // optional (owner, 2026-11-12)
@@ -49,15 +49,15 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
     technique_group: checkTechnique(techs, w.technique_group, { label: ` (ผลงานชิ้นที่ ${i + 1})` }),
     video_url: v.httpsUrl(w.video_url, { field: `ลิงก์วิดีโอของผลงานชิ้นที่ ${i + 1}` }),
     title_th: v.text(w.title_th, { field: `ชื่อผลงานชิ้นที่ ${i + 1}`, max: 300, required: true }),
-    title_en: v.text(w.title_en, { field: 'ชื่อผลงานภาษาอังกฤษ', max: 300 }),
+    title_en: v.text(w.title_en, { field: `ชื่อผลงานภาษาอังกฤษของผลงานชิ้นที่ ${i + 1}`, max: 300, required: true }),
     title_zh: v.text(w.title_zh, { field: 'ชื่อผลงานภาษาจีน', max: 300 }),
     technique_th: v.text(w.technique_th, { field: 'เทคนิค', max: 300, required: !techs.length }),
-    technique_en: v.text(w.technique_en, { field: 'เทคนิคภาษาอังกฤษ', max: 300 }),
+    technique_en: v.text(w.technique_en, { field: `เทคนิคภาษาอังกฤษของผลงานชิ้นที่ ${i + 1}`, max: 300, required: !techs.length }),
     technique_zh: v.text(w.technique_zh, { field: 'เทคนิคภาษาจีน', max: 300 }),
     dimensions: v.text(w.dimensions, { field: 'ขนาด', max: 120 }),
     year_created: v.text(w.year_created, { field: 'ปีที่สร้าง', max: 20 }),
-    concept_th: v.longText(w.concept_th, { field: 'แนวคิด', max: 4000 }),
-    concept_en: v.longText(w.concept_en, { field: 'แนวคิดภาษาอังกฤษ', max: 4000 }),
+    concept_th: v.longText(w.concept_th, { field: `แนวคิดของผลงานชิ้นที่ ${i + 1}`, max: 4000, required: true }),
+    concept_en: v.longText(w.concept_en, { field: `แนวคิดภาษาอังกฤษของผลงานชิ้นที่ ${i + 1}`, max: 4000, required: true }),
     concept_zh: v.longText(w.concept_zh, { field: 'แนวคิดภาษาจีน', max: 4000 }),
     file: w.file && typeof w.file === 'object' ? w.file : {}
   }));

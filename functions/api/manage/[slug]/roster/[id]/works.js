@@ -11,6 +11,7 @@ import { parseTechniques, checkTechnique } from '../../../../../_lib/techniques.
 // Same result as the submission form (owner's choice): an invited group -> shown, stage 'invited' (public once the
 // exhibition is on view); any other group -> waits for screening, stage from the form setting (selection / exhibit).
 // Every group of the list may be used, invited ones included; no per-artist limit (staff decide).
+// Same required fields as the form (owner 2026-12-06: English beside Thai for title, technique and concept, staff too).
 // A faculty group ("**", owner 2026-12-06): the artist passes at once and comes in by channel 5, as through the faculty link.
 export const onRequestPost = handle(async (context) => {
   const { user, ex } = await requireManager(context);
@@ -24,18 +25,18 @@ export const onRequestPost = handle(async (context) => {
   const techs = parseTechniques(ex.techniques);
   const w = {
     ...checkCategory(cats, b.category, b.subcategory),
-    technique_group: checkTechnique(techs, b.technique_group, { required: false }),
+    technique_group: checkTechnique(techs, b.technique_group, { required: techs.length > 0 }),
     video_url: v.httpsUrl(b.video_url, { field: 'ลิงก์วิดีโอ' }),
     title_th: v.text(b.title_th, { field: 'ชื่อผลงาน', max: 300, required: true }),
-    title_en: v.text(b.title_en, { field: 'ชื่อผลงานภาษาอังกฤษ', max: 300 }),
+    title_en: v.text(b.title_en, { field: 'ชื่อผลงานภาษาอังกฤษ', max: 300, required: true }),
     title_zh: v.text(b.title_zh, { field: 'ชื่อผลงานภาษาจีน', max: 300 }),
-    technique_th: v.text(b.technique_th, { field: 'เทคนิค', max: 300 }),
-    technique_en: v.text(b.technique_en, { field: 'เทคนิคภาษาอังกฤษ', max: 300 }),
+    technique_th: v.text(b.technique_th, { field: 'เทคนิค', max: 300, required: !techs.length }),
+    technique_en: v.text(b.technique_en, { field: 'เทคนิคภาษาอังกฤษ', max: 300, required: !techs.length }),
     technique_zh: v.text(b.technique_zh, { field: 'เทคนิคภาษาจีน', max: 300 }),
     dimensions: v.text(b.dimensions, { field: 'ขนาด', max: 120 }),
     year_created: v.text(b.year_created, { field: 'ปีที่สร้าง', max: 20 }),
-    concept_th: v.longText(b.concept_th, { field: 'แนวคิด', max: 4000 }),
-    concept_en: v.longText(b.concept_en, { field: 'แนวคิดภาษาอังกฤษ', max: 4000 }),
+    concept_th: v.longText(b.concept_th, { field: 'แนวคิด', max: 4000, required: true }),
+    concept_en: v.longText(b.concept_en, { field: 'แนวคิดภาษาอังกฤษ', max: 4000, required: true }),
     concept_zh: v.longText(b.concept_zh, { field: 'แนวคิดภาษาจีน', max: 4000 })
   };
   if (needsVideo(w.category, w.subcategory) && !w.video_url) throw bad('กรุณาใส่ลิงก์วิดีโอ');
