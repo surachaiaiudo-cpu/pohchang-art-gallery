@@ -1,5 +1,5 @@
 import { handle, json, readJson, clientIp, HttpError } from '../../../_lib/http.js';
-import { loadPublicExhibition, submitAccess } from '../../../_lib/exhibitions.js';
+import { loadPublicExhibition, submitAccess, groupOf } from '../../../_lib/exhibitions.js';
 import { uploadAuth } from '../../../_lib/storage.js';
 import { checkTicket } from '../../../_lib/ticket.js';
 import { enforce } from '../../../_lib/ratelimit.js';
@@ -9,9 +9,9 @@ import * as v from '../../../_lib/validate.js';
 // Signs one direct browser upload to this exhibition's Cloudinary folder.
 export const onRequestPost = handle(async ({ request, env, params }) => {
   const ex = await loadPublicExhibition(env.DB, params.slug);
-  const win = await submitAccess(env.DB, request, ex);
-  if (!win.open) throw new HttpError(409, win.reason);
   const body = await readJson(request);
+  const win = await submitAccess(env.DB, request, ex, { group: groupOf(body.group) });
+  if (!win.open) throw new HttpError(409, win.reason);
   await checkTicket(env, request, ex.slug, body.ticket);
   const kind = v.oneOf(body.kind, ['work', 'artist'], { field: 'ประเภทไฟล์' });
   if (ex.storage_bytes >= ex.storage_quota_bytes) throw new HttpError(507, 'พื้นที่เก็บรูปของนิทรรศการนี้เต็มแล้ว กรุณาติดต่อผู้จัด');

@@ -2,7 +2,7 @@
 // loadExhibition / requireManager so exhibition_id is always resolved in one place.
 import { forbidden, notFound } from './http.js';
 import { requireUser, currentUser } from './auth.js';
-import { parseCategories } from './categories.js';
+import { parseCategories, facultyCategories } from './categories.js';
 import { parseTechniques } from './techniques.js';
 
 export async function findBySlug(db, slug) {
@@ -88,14 +88,24 @@ export function submissionWindow(ex, at = Date.now()) {
 
 // Who may use the submission form right now (owner, 2026-12-05): everyone while the call is open; a signed-in admin or
 // manager of the exhibition always (even when closed), so they can send works for invited artists. -> { open, staff, user, reason }
-export async function submitAccess(db, request, ex) {
+// The faculty link (owner, 2026-12-06: group = 'faculty', e.g. อาจารย์วิทยาลัยเพาะช่าง) is always open, without sign-in,
+// when the exhibition has a faculty group ("**" line); through it only the faculty groups may be chosen.
+// -> { open, staff, faculty, user, reason }
+export async function submitAccess(db, request, ex, { group = '' } = {}) {
   const win = submissionWindow(ex);
   const user = await currentUser(db, request);
   const staff = !!(user && !user.mustChangePassword && await canManage(db, user, ex.id));
-  if (win.open) return { open: true, staff, user: staff ? user : null, reason: '' };
-  if (staff && hasStorage(ex)) return { open: true, staff, user, reason: '' };
-  return { open: false, staff, user: null, reason: staff ? 'นิทรรศการยังไม่ได้ตั้งค่าที่เก็บรูป' : win.reason };
+  const faculty = group === 'faculty' && facultyCategories(parseCategories(ex.categories)).length > 0;
+  if (faculty) {
+    if (hasStorage(ex)) return { open: true, staff, faculty, user: staff ? user : null, reason: '' };
+    return { open: false, staff, faculty, user: null, reason: 'นิทรรศการยังไม่ได้ตั้งค่าที่เก็บรูป' };
+  }
+  if (win.open) return { open: true, staff, faculty, user: staff ? user : null, reason: '' };
+  if (staff && hasStorage(ex)) return { open: true, staff, faculty, user, reason: '' };
+  return { open: false, staff, faculty, user: null, reason: staff ? 'นิทรรศการยังไม่ได้ตั้งค่าที่เก็บรูป' : win.reason };
 }
+// The group a submission request names (body or query): only 'faculty' means anything.
+export const groupOf = (x) => (String(x || '') === 'faculty' ? 'faculty' : '');
 
 // Kind of event (owner, 2026-11-20): an exhibition to view, or a workshop (artists selected and invited, then their
 // works exhibited). A workshop that is open but not yet on view goes in the home page section "เวิร์กช็อป / กิจกรรม".

@@ -3,7 +3,7 @@ import { actorOf } from '../../../../../_lib/auth.js';
 import { requireManager, audit } from '../../../../../_lib/exhibitions.js';
 import { verifyUploadedFile, deleteFile } from '../../../../../_lib/storage.js';
 import * as v from '../../../../../_lib/validate.js';
-import { parseCategories, checkCategory, isInvited, needsVideo } from '../../../../../_lib/categories.js';
+import { parseCategories, checkCategory, isInvited, isFaculty, FACULTY_CHANNEL, needsVideo } from '../../../../../_lib/categories.js';
 import { parseTechniques, checkTechnique } from '../../../../../_lib/techniques.js';
 
 // POST /api/manage/:slug/roster/:id/works { file, title_th, ..., category, subcategory, technique_group, video_url }
@@ -11,6 +11,7 @@ import { parseTechniques, checkTechnique } from '../../../../../_lib/techniques.
 // Same result as the submission form (owner's choice): an invited group -> shown, stage 'invited' (public once the
 // exhibition is on view); any other group -> waits for screening, stage from the form setting (selection / exhibit).
 // Every group of the list may be used, invited ones included; no per-artist limit (staff decide).
+// A faculty group ("**", owner 2026-12-06): the artist passes at once and comes in by channel 5, as through the faculty link.
 export const onRequestPost = handle(async (context) => {
   const { user, ex } = await requireManager(context);
   const { env } = context;
@@ -61,7 +62,12 @@ export const onRequestPost = handle(async (context) => {
       w.dimensions, w.year_created, w.concept_th, w.concept_en, w.concept_zh,
       w.category, w.subcategory, w.technique_group, w.video_url,
       f.url, f.fileId, f.width, f.height, f.size, order.m + 10, stage, status),
-    db.prepare('UPDATE exhibitions SET storage_bytes = storage_bytes + ? WHERE id = ?').bind(f.size, ex.id)
+    db.prepare('UPDATE exhibitions SET storage_bytes = storage_bytes + ? WHERE id = ?').bind(f.size, ex.id),
+    ...(isFaculty(cats, w.category) ? [db.prepare(
+      `UPDATE artists SET roster = 'selected', channel = CASE WHEN channel = 0 THEN ? ELSE channel END,
+              category = CASE WHEN category = '' THEN ? ELSE category END, updated_at = datetime('now')
+        WHERE id = ? AND exhibition_id = ?`
+    ).bind(FACULTY_CHANNEL, w.category, artistId, ex.id)] : [])
   ]);
   const workId = ins.results && ins.results[0] ? ins.results[0].id : null;
   await audit(db, ex.id, actorOf(user), 'work.add', { artistId, workId, category: w.category, stage, status });

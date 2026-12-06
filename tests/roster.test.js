@@ -60,7 +60,7 @@ test('formatNo pads to three digits', () => {
 });
 
 test('keys', () => {
-  assert.deepEqual(CHANNEL_KEYS, [0, 1, 2, 3, 4]);
+  assert.deepEqual(CHANNEL_KEYS, [0, 1, 2, 3, 4, 5]);
   assert.deepEqual(ROSTER_KEYS, ['', 'selected', 'not_selected']);
   assert.deepEqual(STAGE_KEYS, ['exhibit', 'selection']);
 });

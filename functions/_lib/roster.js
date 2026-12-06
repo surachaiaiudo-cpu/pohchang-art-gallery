@@ -13,7 +13,7 @@ export const ROSTER_ARTIST_TEXT = {
   affiliation: { field: 'สังกัด', max: 300 }
 };
 
-export const channelOf = (x) => v.int(x, { field: 'ช่องทาง', min: 0, max: 4 });
+export const channelOf = (x) => v.int(x, { field: 'ช่องทาง', min: 0, max: 5 });
 export const rosterOf = (x) => v.oneOf(x, ROSTER_KEYS, { field: 'สถานะการคัดเลือก' });
 
 // Who can be an artist's coordinator: the exhibition's coordinators (ผู้ประสานงาน, set by the admin; owner 2026-11-19)
@@ -102,8 +102,9 @@ export function findHeader(rows) {
 export function parseChannel(text) {
   const t = String(text || '').trim().toLowerCase();
   if (!t) return 0;
-  const d = t.match(/^[^0-9]*([1-4])\b/);
+  const d = t.match(/^[^0-9]*([1-5])\b/);
   if (d) return Number(d[1]);
+  if (/อาจารย์|เพาะช่าง|faculty/.test(t)) return 5;
   if (/mou/.test(t)) return 3;
   if (/สมัคร|apply|applied|open call/.test(t)) return 4;
   if (/กรรมการ|committee/.test(t)) return 2;
@@ -156,7 +157,7 @@ export function parseImport(rows, existing, { matchCountry, normName, coordinato
       if (m.code) artist.nationality = m.code; else errors.push(`อ่านชื่อประเทศไม่ออก (${country})`);
     }
     const channel = parseChannel(get(r, 'channel'));
-    if (channel === null) errors.push(`ช่องทางไม่ถูกต้อง (${get(r, 'channel')}) ใช้ 1–4`);
+    if (channel === null) errors.push(`ช่องทางไม่ถูกต้อง (${get(r, 'channel')}) ใช้ 1–5`);
     const roster = parseRoster(get(r, 'roster'));
     if (roster === null) errors.push(`สถานะไม่ถูกต้อง (${get(r, 'roster')})`);
     const roster_note = fit('roster_note', 500, 'หมายเหตุ');

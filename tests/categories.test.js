@@ -56,3 +56,21 @@ test('invited group: "*" line, first in the list, hidden from the public form, k
   assert.equal(formatCategories(list).split('\n')[0], '* ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家');
   assert.equal(normalizeCategories(formatCategories(list)), formatCategories(list));
 });
+
+test('faculty group: "**" line, invited too, only it through the faculty link, kept when saved', async () => {
+  const { parseCategories, formatCategories, normalizeCategories, publicCategories, facultyCategories, isInvited, isFaculty } = await import('../functions/_lib/categories.js');
+  const text = 'จิตรกรรม\n* ผู้ทรงคุณวุฒิของโครงการ | Invited Artists | 特邀艺术家\n** อาจารย์วิทยาลัยเพาะช่าง | Poh-Chang Artists';
+  const list = parseCategories(text);
+  assert.deepEqual(list.map((c) => c.name), ['ผู้ทรงคุณวุฒิของโครงการ', 'อาจารย์วิทยาลัยเพาะช่าง', 'จิตรกรรม']);
+  assert.equal(list[1].faculty, true);
+  assert.equal(list[1].invited, true);
+  assert.equal(list[1].en, 'Poh-Chang Artists');
+  assert.equal(list[0].faculty, false);
+  assert.deepEqual(publicCategories(list).map((c) => c.name), ['จิตรกรรม']);
+  assert.deepEqual(facultyCategories(list).map((c) => c.name), ['อาจารย์วิทยาลัยเพาะช่าง']);
+  assert.ok(isFaculty(list, 'อาจารย์วิทยาลัยเพาะช่าง') && isInvited(list, 'อาจารย์วิทยาลัยเพาะช่าง'));
+  assert.ok(!isFaculty(list, 'ผู้ทรงคุณวุฒิของโครงการ'));
+  assert.equal(formatCategories(list).split('\n')[1], '** อาจารย์วิทยาลัยเพาะช่าง | Poh-Chang Artists');
+  assert.equal(parseCategories('*  * อาจารย์')[0].faculty, true);
+  assert.equal(normalizeCategories(formatCategories(list)), formatCategories(list));
+});
