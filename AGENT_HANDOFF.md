@@ -208,7 +208,9 @@ the `**` groups can be chosen. A work in a `**` group (form or artist panel "เ
 `roster = 'selected'`, channel 5 when the channel is still 0, `artists.category` = that group when empty. **Channel 5
 = อาจารย์วิทยาลัยเพาะช่าง** (roster-logic CHANNELS, `channelOf` 0–5, Excel import `parseChannel` 5 / อาจารย์ / เพาะช่าง,
 template dropdown, selection-report short label + filter) so faculty artists can be counted apart. Audited
-`submission.faculty`. Not covered: moving a work into the group in the work editor, or choosing the group in
+`submission.faculty`. **One work per artist in the faculty groups** (owner, same evening; `FACULTY_MAX_WORKS = 1` in
+categories.js; submit counts the artist's earlier works in `**` groups; the faculty form shows 1 work only; the artist panel
+keeps no limit, staff decide); other groups keep `max_works_per_artist`. Not covered: moving a work into the group in the work editor, or choosing the group in
 "เพิ่มศิลปินเอง", does not change pass / channel (staff set those there). Old code read `**` as a name starting with `*`, so
 the line is added only once this code is live.
 

@@ -287,6 +287,7 @@ async function main() {
     if (faculty) {
       ex.submission = { ...ex.submission, open: !!me.open, reason: me.reason || ex.submission.reason };
       ex.categories = (ex.categories || []).filter((c) => c.faculty);
+      ex.max_works_per_artist = 1; // one work per artist in the faculty groups (owner, 2026-12-06; checked again on the server)
     } else if (staff) ex.submission = { ...ex.submission, open: !!me.open, reason: me.reason || ex.submission.reason };
     else ex.categories = (ex.categories || []).filter((c) => !c.invited);
     applyTheme(ex);
