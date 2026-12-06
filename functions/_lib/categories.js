@@ -83,6 +83,8 @@ export const facultyCategories = (list) => list.filter((c) => c.faculty);
 export const isFaculty = (list, category) => list.some((c) => c.faculty && c.name === category);
 // The channel (roster) of artists who came in through a faculty group.
 export const FACULTY_CHANNEL = 5;
+// Works per artist in the faculty groups (owner, 2026-12-06: 1 piece only; other groups keep the exhibition's limit).
+export const FACULTY_MAX_WORKS = 1;
 
 export const formatCategories = (list) => list.map((c) => {
   const head = (c.faculty ? '** ' : c.invited ? '* ' : '') + itemText(c);

@@ -4,7 +4,7 @@ import { verifyUploadedFile, deleteFile } from '../../../_lib/storage.js';
 import { checkTicket } from '../../../_lib/ticket.js';
 import { enforce } from '../../../_lib/ratelimit.js';
 import * as v from '../../../_lib/validate.js';
-import { parseCategories, publicCategories, facultyCategories, isInvited, isFaculty, FACULTY_CHANNEL, checkCategory, needsVideo } from '../../../_lib/categories.js';
+import { parseCategories, publicCategories, facultyCategories, isInvited, isFaculty, FACULTY_CHANNEL, FACULTY_MAX_WORKS, checkCategory, needsVideo } from '../../../_lib/categories.js';
 import { parseTechniques, checkTechnique } from '../../../_lib/techniques.js';
 import { matchArtist } from '../../../_lib/artist-match.js';
 import { actorOf } from '../../../_lib/auth.js';
@@ -75,6 +75,17 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
   const prior = matchArtist(sameEmail, artist.name_th);
   if (prior && prior.n + works.length > ex.max_works_per_artist) {
     throw bad(`ศิลปินท่านนี้ส่งผลงานไว้แล้ว ${prior.n} ชิ้น (สูงสุด ${ex.max_works_per_artist} ชิ้น)`);
+  }
+
+  // Faculty groups (owner, 2026-12-06): one work per artist, counting what the artist already sent in those groups.
+  const facNew = works.filter((w) => isFaculty(allCats, w.category)).length;
+  if (facNew) {
+    const facOld = prior ? (await db.prepare(
+      `SELECT category FROM works WHERE artist_id = ? AND exhibition_id = ? AND deleted_at IS NULL`
+    ).bind(prior.id, ex.id).all()).results.filter((r) => isFaculty(allCats, r.category)).length : 0;
+    if (facOld + facNew > FACULTY_MAX_WORKS) {
+      throw bad(facOld ? `ท่านส่งผลงานกลุ่มนี้ไว้แล้ว (ส่งได้ ${FACULTY_MAX_WORKS} ชิ้น)` : `กลุ่มนี้ส่งผลงานได้ ${FACULTY_MAX_WORKS} ชิ้น`);
+    }
   }
 
   const ids = works.map((w) => String(w.file.public_id || ''));
