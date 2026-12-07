@@ -126,8 +126,8 @@ Layout (2026-10-29): on screens ≤960px the title comes first, then the deadlin
 
 **English required beside Thai (exhibition committee via owner, 2026-12-06; branch `english-required`):** every
 exhibition, every form (public, faculty link, staff mode) and the artist panel "เพิ่มผลงาน": artist name in English
-(`name_en`), work title in English, technique in English (when there is no technique list; with a list the group is
-required and the English detail stays optional), concept in Thai **and** English. The English fields moved out of the
+(`name_en`), work title in English, technique in Thai and English (with a technique list: the group plus the detail "รายละเอียดเทคนิค" in Thai and
+English, owner 2026-12-07), concept in Thai **and** English. The English fields moved out of the
 "optional" box (now Chinese + English bio only). Server checks in `api/x/[slug]/submit.js` and `roster/[id]/works.js`;
 client checks + i18n errors in all three dictionaries. Not changed: bios stay optional; "เพิ่มศิลปินเอง", Excel import,
 artist edits and the work editor do not require English; existing records are not touched.

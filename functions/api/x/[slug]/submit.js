@@ -42,7 +42,8 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
   const allCats = parseCategories(ex.categories);
   // Through the faculty link (owner, 2026-12-06) only the faculty groups ("**", e.g. อาจารย์วิทยาลัยเพาะช่าง).
   const cats = win.faculty ? facultyCategories(allCats) : win.staff ? allCats : publicCategories(allCats);
-  // With a technique list the artist picks a group and the text is optional detail ("บนผ้าใบ").
+  // With a technique list the artist picks a group and adds detail ("บนผ้าใบ"); Thai + English text required either way
+  // (owner, 2026-12-07).
   const techs = parseTechniques(ex.techniques);
   const works = list.map((w, i) => ({
     ...checkCategory(cats, w.category, w.subcategory, ` (ผลงานชิ้นที่ ${i + 1})`),
@@ -51,8 +52,8 @@ export const onRequestPost = handle(async ({ request, env, params }) => {
     title_th: v.text(w.title_th, { field: `ชื่อผลงานชิ้นที่ ${i + 1}`, max: 300, required: true }),
     title_en: v.text(w.title_en, { field: `ชื่อผลงานภาษาอังกฤษของผลงานชิ้นที่ ${i + 1}`, max: 300, required: true }),
     title_zh: v.text(w.title_zh, { field: 'ชื่อผลงานภาษาจีน', max: 300 }),
-    technique_th: v.text(w.technique_th, { field: 'เทคนิค', max: 300, required: !techs.length }),
-    technique_en: v.text(w.technique_en, { field: `เทคนิคภาษาอังกฤษของผลงานชิ้นที่ ${i + 1}`, max: 300, required: !techs.length }),
+    technique_th: v.text(w.technique_th, { field: `${techs.length ? 'รายละเอียดเทคนิค' : 'เทคนิค'}ของผลงานชิ้นที่ ${i + 1}`, max: 300, required: true }),
+    technique_en: v.text(w.technique_en, { field: `${techs.length ? 'รายละเอียดเทคนิค' : 'เทคนิค'}ภาษาอังกฤษของผลงานชิ้นที่ ${i + 1}`, max: 300, required: true }),
     technique_zh: v.text(w.technique_zh, { field: 'เทคนิคภาษาจีน', max: 300 }),
     dimensions: v.text(w.dimensions, { field: 'ขนาด', max: 120 }),
     year_created: v.text(w.year_created, { field: 'ปีที่สร้าง', max: 20 }),

@@ -116,8 +116,8 @@ function render() {
         ${field('ap-w-title_en', 'ชื่อผลงานภาษาอังกฤษ *', '', { max: 300 })}
         ${techs.length ? `<div class="field"><label for="ap-w-technique_group">เทคนิค *</label><select id="ap-w-technique_group"><option value="">— เลือกเทคนิค —</option>${techs
     .map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('')}</select></div>` : ''}
-        ${field('ap-w-technique_th', techs.length ? 'รายละเอียดเทคนิค' : 'เทคนิค *', '', { max: 300 })}
-        ${techs.length ? '' : field('ap-w-technique_en', 'เทคนิคภาษาอังกฤษ *', '', { max: 300 })}
+        ${field('ap-w-technique_th', techs.length ? 'รายละเอียดเทคนิค *' : 'เทคนิค *', '', { max: 300 })}
+        ${field('ap-w-technique_en', techs.length ? 'รายละเอียดเทคนิคภาษาอังกฤษ *' : 'เทคนิคภาษาอังกฤษ *', '', { max: 300 })}
         ${field('ap-w-dimensions', 'ขนาด', '', { max: 120 })}
         ${field('ap-w-year_created', 'ปีที่สร้าง', '', { max: 20 })}
       </div>
@@ -127,7 +127,6 @@ function render() {
       <details><summary>ภาษาจีน (ไม่บังคับ)</summary>
         <div class="grid-2">
           ${field('ap-w-title_zh', 'ชื่อผลงานภาษาจีน', '', { max: 300 })}
-          ${techs.length ? field('ap-w-technique_en', 'รายละเอียดเทคนิคภาษาอังกฤษ', '', { max: 300 }) : ''}
           ${field('ap-w-technique_zh', 'เทคนิคภาษาจีน', '', { max: 300 })}
         </div>
         ${area('ap-w-concept_zh', 'แนวคิดภาษาจีน', '', 4000)}
@@ -244,8 +243,9 @@ function wire() {
     if (c && c.subs.length && !val('subcategory')) return err('กรุณาเลือกประเภท');
     if (!val('title_th')) return err('กรุณาใส่ชื่อผลงาน');
     if (!val('title_en')) return err('กรุณาใส่ชื่อผลงานภาษาอังกฤษ');
-    if (techs.length ? !val('technique_group') : !val('technique_th')) return err('กรุณาใส่เทคนิค');
-    if (!techs.length && !val('technique_en')) return err('กรุณาใส่เทคนิคภาษาอังกฤษ');
+    if (techs.length && !val('technique_group')) return err('กรุณาเลือกเทคนิค');
+    if (!val('technique_th')) return err(techs.length ? 'กรุณาใส่รายละเอียดเทคนิค' : 'กรุณาใส่เทคนิค');
+    if (!val('technique_en')) return err(techs.length ? 'กรุณาใส่รายละเอียดเทคนิคภาษาอังกฤษ' : 'กรุณาใส่เทคนิคภาษาอังกฤษ');
     if (!val('concept_th')) return err('กรุณาใส่แนวคิด');
     if (!val('concept_en')) return err('กรุณาใส่แนวคิดภาษาอังกฤษ');
     if (needsVideo(val('category'), val('subcategory')) && !/^https:\/\/\S+$/.test(val('video_url'))) return err('กรุณาใส่ลิงก์วิดีโอ (https://…)');
