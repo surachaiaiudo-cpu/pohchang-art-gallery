@@ -65,7 +65,8 @@ function techniqueFields(k, input) {
   return `<div class="field"><label for="${k}-technique_group">${esc(t('technique'))} ${req}</label>
       <select id="${k}-technique_group"><option value="">${esc(t('pickTechnique'))}</option>
         ${techs.map((x) => `<option value="${esc(x.name)}">${esc(techName(techs, x.name))}</option>`).join('')}</select></div>
-    ${input('technique_th', 'techniqueDetail', { ph: 'techniqueDetailPh' })}`;
+    ${input('technique_th', 'techniqueDetail', { required: true, ph: 'techniqueDetailPh' })}
+    ${input('technique_en', 'techniqueDetailEn', { required: true, lang: 'en' })}`; // Thai + English detail required (owner, 2026-12-07)
 }
 
 function workBlock(n) {
@@ -98,7 +99,6 @@ function workBlock(n) {
       <summary>${esc(t('translationsWork'))}</summary>
       <div class="grid-2">
         ${input('title_zh', 'titleZh', { lang: 'zh-Hans' })}
-        ${(ex.techniques || []).length ? input('technique_en', 'techniqueEn', { lang: 'en' }) : ''}
         ${input('technique_zh', 'techniqueZh', { lang: 'zh-Hans' })}
       </div>
       ${area('concept_zh', 'conceptZh', 'zh-Hans')}
@@ -236,10 +236,9 @@ function validate({ artist, works }) {
     if (!works[i].title_en) return [`${k}-title_en`, t('errTitleEn', { n })];
     if ((ex.techniques || []).length) {
       if (!works[i].technique_group) return [`${k}-technique_group`, t('errTechniquePick', { n })];
-    } else {
-      if (!works[i].technique_th) return [`${k}-technique_th`, t('errTechnique', { n })];
-      if (!works[i].technique_en) return [`${k}-technique_en`, t('errTechniqueEn', { n })];
     }
+    if (!works[i].technique_th) return [`${k}-technique_th`, t('errTechnique', { n })];
+    if (!works[i].technique_en) return [`${k}-technique_en`, t('errTechniqueEn', { n })];
     if (!works[i].concept_th) return [`${k}-concept_th`, t('errConcept', { n })];
     if (!works[i].concept_en) return [`${k}-concept_en`, t('errConceptEn', { n })];
   }
