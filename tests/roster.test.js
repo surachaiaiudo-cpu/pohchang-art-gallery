@@ -64,3 +64,16 @@ test('keys', () => {
   assert.deepEqual(ROSTER_KEYS, ['', 'selected', 'not_selected']);
   assert.deepEqual(STAGE_KEYS, ['exhibit', 'selection']);
 });
+
+test('passSplit: foreign / Thai / faculty add up to the passed total', async () => {
+  const { passSplit } = await import('../public/js/roster-logic.js');
+  const list = [
+    { nationality: 'TH', channel: 2, categories: ['จิตรกรรม'] },
+    { nationality: 'TH', channel: 5, categories: ['ศิลปินเพาะช่าง'] },
+    { nationality: 'TH', channel: 2, categories: ['ศิลปินเพาะช่าง'] },
+    { nationality: 'VN', channel: 1, categories: ['จิตรกรรม'] },
+    { nationality: '', channel: 1, categories: [] }
+  ];
+  assert.deepEqual(passSplit(list, ['ศิลปินเพาะช่าง']), { foreign: 2, thai: 1, faculty: 2 });
+  assert.deepEqual(passSplit(list), { foreign: 2, thai: 2, faculty: 1 });
+});

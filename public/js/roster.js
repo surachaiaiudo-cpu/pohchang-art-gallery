@@ -4,7 +4,7 @@ import { api, esc, toast, slugFromPath } from './core.js';
 import { requireLogin, copyText } from './backoffice.js';
 import { showReply } from './acceptance-view.js';
 import { flagImg, countryName, countryOptions } from './countries.js';
-import { CHANNELS, ROSTER, STAGES, formatNo } from './roster-logic.js';
+import { CHANNELS, ROSTER, STAGES, formatNo, passSplit } from './roster-logic.js';
 import { readSpreadsheet } from './xlsx-read.js';
 import { initArtistPanel, openArtistPanel } from './artist-panel.js';
 
@@ -32,14 +32,14 @@ const fullName = (a) => a.name_th + (a.name_en && a.name_en !== a.name_th ? ` / 
 function stats() {
   const live = S.artists.filter((a) => !a.withdrawn);
   const sel = live.filter((a) => a.roster === 'selected');
-  const thai = sel.filter((a) => a.nationality === 'TH').length;
+  const split = passSplit(sel, (S.ex?.categories || []).filter((c) => c.faculty).map((c) => c.name));
   const box = (n, t) => `<div class="stat"><b>${n}</b><span>${esc(t)}</span></div>`;
   $('stats').innerHTML = [
     box(S.artists.length, 'ศิลปินทั้งหมดในรายชื่อ'),
     box(live.filter((a) => !a.roster).length, 'ยังไม่พิจารณา'),
     box(sel.length, 'ผ่าน (ไม่นับผู้ถอนตัว)'),
     box(live.filter((a) => a.roster === 'not_selected').length, 'ไม่ผ่าน'),
-    box(`${sel.length - thai} / ${thai}`, 'ผ่าน: ต่างประเทศ / ไทย'),
+    box(`${split.foreign} / ${split.thai} / ${split.faculty}`, 'ผ่าน: ต่างประเทศ / ไทย / อาจารย์เพาะช่าง'),
     box(S.artists.filter((a) => a.artist_no).length, 'มีเลขที่แล้ว'),
     box(S.artists.filter((a) => a.withdrawn).length, 'ถอนตัว')
   ].join('');
