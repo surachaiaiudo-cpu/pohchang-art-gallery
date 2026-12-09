@@ -31,6 +31,20 @@ export const STAGES = [
 ];
 export const STAGE_KEYS = STAGES.map((s) => s.key);
 
+// Passed artists split for the roster summary (owner, 2026-12-09): foreign / Thai / Poh-Chang faculty.
+// Faculty = channel 5 or an artist in a faculty group ("**" category); counted apart from Thai and foreign,
+// so the three numbers add up to the passed total. `facultyGroups`: names of the faculty categories.
+export function passSplit(passed, facultyGroups = []) {
+  const fac = new Set(facultyGroups);
+  const out = { foreign: 0, thai: 0, faculty: 0 };
+  for (const a of passed || []) {
+    if (Number(a.channel) === 5 || (a.categories || []).some((c) => fac.has(c))) out.faculty += 1;
+    else if (a.nationality === 'TH') out.thai += 1;
+    else out.foreign += 1;
+  }
+  return out;
+}
+
 export const MAX_ARTIST_NO = 999;
 export const formatNo = (n) => (Number.isInteger(n) && n > 0 ? String(n).padStart(3, '0') : '');
 
