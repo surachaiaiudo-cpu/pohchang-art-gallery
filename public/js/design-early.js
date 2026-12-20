@@ -1,9 +1,16 @@
-// Runs before the first paint: puts back the home page look chosen in /admin last time, so a
-// returning visitor does not see design B flash before lobby.js reads the settings.
+// Runs before the first paint: puts back the look chosen in /admin last time (or this tab's preview), so a
+// returning visitor does not see design B flash before the page script reads the settings. See look.js.
+// On exhibition pages (<html data-page="exhibition">) only the Bento and studio looks apply.
 try {
-  const d = JSON.parse(localStorage.getItem('home-look') || '{}');
-  if (d.design === 'pohchang') {
-    document.documentElement.dataset.design = 'pohchang';
-    if (d.mood === 'mourning') document.documentElement.dataset.mood = 'mourning';
+  const root = document.documentElement;
+  const d = JSON.parse(sessionStorage.getItem('look-preview') || 'null') || JSON.parse(localStorage.getItem('home-look') || '{}');
+  const v = String(d.design || 'b');
+  const design = v.split('-')[0];
+  const palette = v === 'pohchang' || v.endsWith('-pohchang');
+  const onPage = root.dataset.page !== 'exhibition' || design === 'bento' || design === 'studio';
+  if (onPage && ['pohchang', 'bento', 'studio'].includes(design)) {
+    root.dataset.design = design;
+    if (palette) root.dataset.palette = 'pohchang';
+    if (palette && d.mood === 'mourning') root.dataset.mood = 'mourning';
   }
-} catch { /* storage blocked: lobby.js still applies the look */ }
+} catch { /* storage blocked: the page script still applies the look */ }
