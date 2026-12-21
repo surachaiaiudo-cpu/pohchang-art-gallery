@@ -8,7 +8,9 @@ const LONG = { hero_lead: 500, address: 600 };
 export const LINKS = ['website', 'facebook', 'instagram', 'youtube', 'tiktok', 'line'];
 // Home page look (owner's request 2026-11-08): 'b' = design B (2026-10-29), 'pohchang' = the poster
 // design in Poh-Chang Academy colours. 'mourning' swaps the vermilion for dark brown.
-export const DESIGNS = ['b', 'pohchang'];
+// 2026-12-20 (owner): two more looks from the design canvas, each in its own colours or in Poh-Chang colours:
+// 'bento' (rounded tiles) and 'studio' (works hung on a studio wall). These also restyle the exhibition pages.
+export const DESIGNS = ['b', 'pohchang', 'bento', 'bento-pohchang', 'studio', 'studio-pohchang'];
 export const MOODS = ['', 'mourning'];
 
 export function emptySite() {

@@ -1,5 +1,6 @@
-import { api, esc, img, srcset, applyTheme, paras, badgeHtml, slugFromPath, icons } from './core.js';
+import { api, esc, img, srcset, applyTheme, paras, badgeHtml, slugFromPath, icons, loadFonts } from './core.js';
 import { t, pick, pickOther, fmtDate, fmtTime, catName, catLabel, techName, techniqueLabel, applyStatic, mountSwitcher, localError, locale } from './i18n.js';
+import { chosenLook, setLook } from './look.js';
 import { countryName, flagImg, flagUrl, flagEmoji, canShowFlagEmoji, isCountryCode } from './countries.js';
 
 applyStatic();
@@ -188,6 +189,7 @@ async function main() {
     // Catalogue numbers follow the exhibition's own order, whatever the visitor sorts by.
     state.works = data.works.map((w, i) => ({ ...w, no: String(i + 1).padStart(3, '0') }));
     applyTheme(ex);
+    applySiteLook();
     document.title = pick(ex, 'title');
     $('hero').innerHTML = heroHtml(ex, state.works);
     const statement = pick(ex, 'statement');
@@ -212,6 +214,19 @@ async function main() {
   } catch (e) {
     $('hero').innerHTML = `<div class="hero-main"><h1>${esc(t('notFoundEx'))}</h1><p class="muted">${esc(localError(e.message))}</p><a class="btn btn-ghost" href="/">${esc(t('backGallery'))}</a></div>`;
   }
+}
+
+// The gallery look chosen in /admin (look.js): the Bento and studio looks restyle every exhibition page in one
+// system (owner, 2026-12-20); with design B or the Poh-Chang design the page keeps the exhibition's own theme.
+async function applySiteLook() {
+  try {
+    const { site } = await api('/api/site');
+    const look = chosenLook(site || {});
+    setLook(look, { page: 'exhibition' });
+    if (look.design === 'bento') loadFonts(['Anuphan']);
+    if (look.design === 'studio') loadFonts(['Noto Serif Thai', 'IBM Plex Mono']);
+    if (look.palette && look.design !== 'pohchang') loadFonts(['Chonburi']);
+  } catch { /* the exhibition's own theme stays */ }
 }
 
 const update = () => { syncUrl(); renderWorks(); };

@@ -1,6 +1,7 @@
 import { api, esc, img, loadFonts, readableOn } from './core.js';
 import { CARD_STYLES, cardStyle } from './presets.js';
 import { t, pick, pickOther, fmtDate, fmtTime, applyStatic, mountSwitcher, localError, lang } from './i18n.js';
+import { chosenLook, setLook, isTileLook } from './look.js';
 
 // Lobby, design B (owner's choice 2026-10-29): one work hangs on the wall with its label, the
 // gallery's name runs across the whole width underneath, each exhibition is a stretch of wall,
@@ -15,22 +16,16 @@ const root = document.documentElement;
 const isPohchang = () => root.dataset.design === 'pohchang';
 
 // ---------- The look chosen in /admin ----------
-// 'b' = design B; 'pohchang' = the poster design in Poh-Chang Academy colours (owner's request
-// 2026-11-08), optionally in the mourning tone. Remembered so design-early.js can apply it before
-// the first paint next time.
-// ?design=pohchang|b (and &mood=mourning) previews a look without changing the setting or the
-// remembered choice, e.g. to show the owner before switching in /admin.
+// 'b' = design B; 'pohchang' = the poster design in Poh-Chang Academy colours (owner's request 2026-11-08),
+// optionally in the mourning tone; 'bento' / 'studio' (owner 2026-12-20), each in its own colours or in Poh-Chang
+// colours. See look.js (?design=… previews a look for this browser tab without changing the setting).
 function applyLook(site, name) {
-  const q = new URLSearchParams(location.search);
-  const preview = ['b', 'pohchang'].includes(q.get('design'));
-  const design = preview ? q.get('design') : site.home_design === 'pohchang' ? 'pohchang' : 'b';
-  const wantMood = preview ? q.get('mood') : site.home_mood;
-  const mood = design === 'pohchang' && wantMood === 'mourning' ? 'mourning' : '';
-  if (design === 'pohchang') root.dataset.design = design; else delete root.dataset.design;
-  if (mood) root.dataset.mood = mood; else delete root.dataset.mood;
-  if (!preview) try { localStorage.setItem('home-look', JSON.stringify({ design, mood })); } catch { /* ignore */ }
-  if (design !== 'pohchang') return;
-  loadFonts(['Chonburi', 'Sarabun']);
+  const look = chosenLook(site);
+  setLook(look);
+  if (look.design === 'b') return;
+  if (look.design === 'bento') loadFonts(['Anuphan']);
+  if (look.design === 'studio') loadFonts(['Noto Serif Thai', 'IBM Plex Mono']);
+  if (look.palette) loadFonts(['Chonburi', 'Sarabun']);
   const org = pick(site, 'org_name');
   $('pc-org').textContent = org || name;
   if (site.website) { $('pc-site').href = site.website; $('pc-site').hidden = false; }
@@ -76,6 +71,7 @@ function hero(site, name, exhibitions) {
   $('hero-lead').textContent = pick(site, 'hero_lead') || t('lobbyLead');
   const works = fairPick(exhibitions, HERO_SLIDES);
   const art = $('hero-art'), label = $('hero-label');
+  studioWall(works.slice(0, 3));
   if (!works.length) { art.hidden = true; return; }
   const total = works.length;
   let i = 0;
@@ -114,7 +110,7 @@ function hero(site, name, exhibitions) {
   // moves through the works.
   let paused = false;
   const pauseBtn = $('hero-pause');
-  const setLive = (on) => { if (isPohchang()) label.setAttribute('aria-live', on ? 'polite' : 'off'); };
+  const setLive = (on) => { if (isPohchang() || root.dataset.design === 'bento') label.setAttribute('aria-live', on ? 'polite' : 'off'); };
   function setPaused(p) {
     paused = p;
     pauseBtn.classList.toggle('is-paused', p);
@@ -162,10 +158,28 @@ function hero(site, name, exhibitions) {
   restart();
 }
 
+// Studio look (2026-12-20): three works hung a little off-straight on the wall, each with a typed label.
+// Shown whole; on phones they stack.
+function studioWall(works) {
+  const el = $('st-wall');
+  if (!el) return;
+  el.hidden = !works.length;
+  el.innerHTML = works.map((w, k) => {
+    const title = realTitle(w), artist = pick(w, 'name');
+    const alt = title && artist ? t('by', { title, artist }) : (title || artist || '');
+    return `<li class="st-piece"><figure>
+      <img src="${esc(img(w.url, 900))}" alt="${esc(alt)}" ${w.w && w.h ? `width="${w.w}" height="${w.h}"` : ''} decoding="async">
+      <figcaption><span class="st-no">${String(k + 1).padStart(2, '0')}</span>${title ? ` — ${esc(title)}` : ''}
+        ${artist ? `<span class="st-by">${esc(artist)}</span>` : ''}
+        <a class="st-from" href="/e/${encodeURIComponent(w.slug)}">${esc(t('heroFrom', { name: w.from }))} →</a></figcaption>
+    </figure></li>`;
+  }).join('');
+}
+
 // The name runs edge to edge: measure it once at a known size, then scale to the column.
 function fitName() {
   const h = $('site-name');
-  if (isPohchang()) { h.style.fontSize = ''; return; } // the poster design sets its own size and wraps
+  if (isPohchang() || isTileLook()) { h.style.fontSize = ''; return; } // these looks set their own size and wrap
   const cs = getComputedStyle(h);
   const room = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const probe = document.createElement('span');

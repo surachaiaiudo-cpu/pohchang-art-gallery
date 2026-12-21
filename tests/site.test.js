@@ -24,6 +24,7 @@ test('home page look: design B by default, Poh-Chang design and mourning tone ca
   assert.equal(s.home_mood, 'mourning');
   assert.equal(s.logo_url, 'https://res.cloudinary.com/x/logo.png');
   assert.throws(() => normalizeSite({ home_design: 'neon' }));
+  for (const d of ['bento', 'bento-pohchang', 'studio', 'studio-pohchang']) assert.equal(normalizeSite({ home_design: d }).home_design, d);
   assert.throws(() => normalizeSite({ home_mood: 'party' }));
   assert.throws(() => normalizeSite({ logo_url: 'http://example.org/logo.png' }));
 });

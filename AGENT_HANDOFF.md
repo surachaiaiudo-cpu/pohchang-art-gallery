@@ -309,6 +309,22 @@ Chonburi + Sarabun; gold teeth under the header). Same `index.html` and `lobby.j
 exhibition pages keep their own 7 themes. Seal: `logo_url` if set, else `public/img/pohchang-seal-gold.png` (owner's file 2026-11-08, recoloured gold #c8a04a on transparent, 256 px), in the header and as the footer mark (`--pc-logo`). The pause button and quieter screen-reader label exist only in the
 Poh-Chang design (design B unchanged until the owner decides; see `claude/uiux-review-2026-10-30.md`).
 
+**Bento and studio looks (owner, 2026-12-20; branch `home-bento-studio`).** From the design canvas rows "ช Bento" and
+"ฌ ผนังสตูดิโอ" (https://claude.ai/artifact/3nS9AKUFchQGMEs8ofpoCh). `home_design` gains `bento`, `bento-pohchang`,
+`studio`, `studio-pohchang` (one list in /admin; "-pohchang" = same layout in Poh-Chang colours, mourning tone applies).
+Unlike B / Poh-Chang, these two **also restyle every exhibition page** (owner's choice): the exhibition's theme
+colours, accent and heading font give way to the look (CSS custom properties overridden with !important on `html`
+and on `[data-theme]` rooms). Shared code: `public/js/look.js` (parse / choose / set `<html data-design data-palette
+data-mood>`), `design-early.js` (now also on exhibition.html, `<html data-page="exhibition">`). CSS:
+`public/css/look-bento.css` (rounded tiles; hero = the hero section as a grid, .wall-row/.wall-side `display:
+contents`) and `public/css/look-studio.css` (thin rules, mono labels, serif names; the slideshow is replaced by
+`#st-wall`, three works from the same fair pick, built by `studioWall()` in lobby.js). Bento shows the pause button,
+the seal + organiser and the stats (`.pc-only` parts). Room strips are hidden in both. `?design=<value>` previews a
+look **for the browser tab** (sessionStorage `look-preview`, so exhibition pages opened from it show it too); close
+the tab to end the preview. Fonts: Anuphan (bento), Noto Serif Thai + IBM Plex Mono (studio), Chonburi (Poh-Chang colours).
+Bento's solid tiles always carry halftone dots that grow toward the bottom-right corner over a dark gradient
+(owner 2026-12-21; `public/img/halftone-light.svg` / `halftone-gold.svg`, end of look-bento.css).
+
 Endless loops on the home page (owner, 2026-11-12): (1) Poh-Chang design: the gold band of exhibition names under the
 hero; (2) both designs: a strip of up to 12 works (not those already on the room's wall) under each room of "on view"
 and "past" (needs ≥ 3 shown works). `fillLoop()` in lobby.js builds two identical halves (content repeated until a half

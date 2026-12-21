@@ -1,0 +1,233 @@
+/* Bento look (owner's choice 2026-12-20, design canvas row "ช Bento"), chosen in /admin → ตั้งค่าหอศิลป์.
+   Rounded tiles on a warm grey ground, one accent; in Poh-Chang colours with data-palette="pohchang".
+   Restyles the home page (same markup as design B) and every exhibition page (over the exhibition's theme).
+   Works are never cropped: pictures sit whole on a lighter "well" inside each tile. */
+
+[data-design="bento"] {
+  --x-bg: #eeece8; --x-tile: #ffffff; --x-ink: #141414; --x-muted: #5c5a56; --x-well: #f6f5f2;
+  --x-on-ink: #d6d4cf; --x-chip: #2a2a2a; --x-line: #8c8a85; --x-accent: #2440e6; --x-on-accent: #ffffff;
+  --x-head: 'Anuphan', 'IBM Plex Sans Thai', system-ui, sans-serif; --x-head-weight: 600;
+  --x-r: 28px; --x-r-in: 18px;
+}
+[data-design="bento"][data-palette="pohchang"] {
+  --x-bg: #f5eddd; --x-tile: #fffaf0; --x-ink: #15110e; --x-muted: #5a4a3c; --x-well: #ebdfc6;
+  --x-on-ink: #e9dfcc; --x-chip: #2a211b; --x-line: #8a7a62; --x-accent: #a51c1c;
+  --x-head: 'Chonburi', 'Noto Serif Thai', serif; --x-head-weight: 400;
+}
+[data-design="bento"][data-palette="pohchang"][data-mood="mourning"] { --x-accent: #3a2c22; }
+
+/* The exhibition's theme colours give way to the look's (also its own accent and heading font). */
+html[data-design="bento"], html[data-design="bento"] [data-theme] {
+  --bg: var(--x-bg) !important; --surface: var(--x-tile) !important; --wall: var(--x-well) !important;
+  --ink: var(--x-ink) !important; --muted: var(--x-muted) !important; --line: var(--x-well) !important;
+  --line-strong: var(--x-line) !important; --accent: var(--x-accent) !important; --accent-ink: var(--x-on-accent) !important;
+  --font-head: var(--x-head) !important; --head-weight: var(--x-head-weight) !important; --head-tracking: -0.01em !important;
+  --radius: 999px !important; --art-frame: none !important; --art-shadow: 0 18px 40px rgba(20, 20, 20, 0.16) !important;
+  --ornament: none !important;
+}
+[data-design="bento"] body { background: var(--x-bg); color: var(--x-ink); }
+[data-design="bento"] :focus-visible { outline: 3px solid var(--x-accent); outline-offset: 3px; }
+
+/* ========== Home page ========== */
+html[data-design="bento"] .pc-brand.pc-only, html[data-design="bento"] #hero-pause.pc-only:not([hidden]) { display: flex !important; }
+html[data-design="bento"] .pc-stats.pc-only { display: grid !important; }
+
+/* Header: one white pill */
+[data-design="bento"] .wall-hero { background: transparent; color: var(--x-ink); overflow: visible; }
+[data-design="bento"] .wall-head { padding-top: 20px; background: transparent; }
+[data-design="bento"] .wall-head .wrap { padding-left: 0; padding-right: 0; }
+[data-design="bento"] .wall-top { background: var(--x-tile); border-radius: 999px; padding: 8px 10px 8px 12px; max-width: none; margin: 0; }
+[data-design="bento"] .pc-brand { color: var(--x-ink); gap: 12px; }
+[data-design="bento"] .pc-seal { width: 44px; height: 44px; border: 0; background: var(--x-ink); }
+[data-design="bento"] .pc-seal:has(img) { width: 48px; height: 48px; background: transparent; }
+[data-design="bento"] .pc-brand-text b { font-family: var(--x-head); font-weight: var(--x-head-weight); font-size: 1.2rem; line-height: 1.3; color: var(--x-ink); }
+[data-design="bento"] .pc-brand-text small { font-size: .8125rem; color: var(--x-muted); }
+[data-design="bento"] .wall-nav { gap: 4px; }
+[data-design="bento"] .wall-nav a { color: var(--x-ink); padding: 0 16px; border-radius: 999px; font-weight: 500; }
+[data-design="bento"] .wall-nav a:hover { background: var(--x-bg); color: var(--x-ink); }
+[data-design="bento"] .wall-hero .lang-switch { background: var(--x-bg); border: 0; padding: 4px; }
+[data-design="bento"] .wall-hero .lang-switch a { color: var(--x-ink); border-radius: 999px; min-height: 40px; }
+[data-design="bento"] .wall-hero .lang-switch a[aria-current="true"] { background: var(--x-ink); color: var(--x-tile); }
+
+/* Hero: a dark tile with the name, words and buttons (left) and a white tile with the work (right).
+   The hero section is the grid; .wall-row / .wall-side step aside so their children take grid cells. */
+[data-design="bento"] .wall-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 16px; row-gap: 0; max-width: 1360px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; align-items: stretch; }
+[data-design="bento"] .wall-head { grid-column: 1 / -1; grid-row: 1; padding-bottom: 16px; }
+[data-design="bento"] .wall-head .wall-top { width: 100%; }
+[data-design="bento"] .wall-row, [data-design="bento"] .wall-side { display: contents; }
+[data-design="bento"] .wall-name, [data-design="bento"] .wall-lead, [data-design="bento"] .wall-actions { background: var(--x-ink); color: var(--x-tile); margin: 0; padding-left: 40px; padding-right: 40px; box-sizing: border-box; max-width: none; }
+[data-design="bento"] .wall-name { grid-column: 1; grid-row: 2; border-radius: var(--x-r) var(--x-r) 0 0; padding-top: 44px; font-family: var(--x-head); font-weight: var(--x-head-weight); font-size: clamp(3rem, 5.2vw, 5.2rem); line-height: 1.12; letter-spacing: -0.02em; white-space: normal; overflow-wrap: anywhere; }
+[data-design="bento"] .wall-lead { grid-column: 1; grid-row: 3; padding-top: 20px; font-size: 1.1rem; color: var(--x-on-ink); }
+[data-design="bento"] .wall-actions { grid-column: 1; grid-row: 4; padding-top: 28px; padding-bottom: 40px; border-radius: 0 0 var(--x-r) var(--x-r); align-content: flex-start; }
+[data-design="bento"] .lobby-b .wall-actions .btn { border-radius: 999px; background: var(--x-accent); border-color: var(--x-accent); color: var(--x-on-accent); font-weight: 600; }
+[data-design="bento"] .lobby-b .wall-actions .btn-accent { background: var(--x-tile); border-color: var(--x-tile); color: var(--x-ink); }
+[data-design="bento"] .pc-stats { grid-column: 1; grid-row: 5 / 7; align-self: end; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 16px; padding: 16px 0 0; }
+[data-design="bento"] .pc-stat { background: var(--x-tile); border-radius: 24px; padding: 18px 20px; border: 0; min-width: 0; gap: 4px; }
+[data-design="bento"] .pc-stat b { font-family: var(--x-head); font-weight: var(--x-head-weight); font-size: 2.2rem; line-height: 1.15; color: var(--x-ink); }
+[data-design="bento"] .pc-stat span { font-size: .875rem; color: var(--x-muted); }
+
+[data-design="bento"] .wall-art { grid-column: 2; grid-row: 2 / 5; margin: 0; max-width: none; min-height: clamp(380px, 40vw, 600px); background: var(--x-well); border: 24px solid var(--x-tile); border-bottom-width: 0; border-radius: var(--x-r) var(--x-r) 0 0; padding: 32px; box-sizing: border-box; align-items: center; }
+[data-design="bento"] .wall-art img { max-height: clamp(300px, 36vw, 540px); max-width: 100%; box-shadow: 0 24px 48px rgba(20, 20, 20, 0.18); }
+[data-design="bento"] .wall-art img.leaving { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
+[data-design="bento"] .wall-label { grid-column: 2; grid-row: 5; background: var(--x-tile); padding: 18px 30px 4px; max-width: none; min-height: 0; }
+[data-design="bento"] .wall-label .wl-title { font-family: var(--x-head); font-weight: var(--x-head-weight); font-size: 1.25rem; }
+[data-design="bento"] .wall-label .wl-from { color: var(--x-muted); }
+[data-design="bento"] .wall-label .wl-from:hover { color: var(--x-accent); }
+[data-design="bento"] .wall-ctrl { grid-column: 2; grid-row: 6; background: var(--x-tile); padding: 10px 30px 24px; border-radius: 0 0 var(--x-r) var(--x-r); gap: 8px; }
+[data-design="bento"] .wall-ctrl[hidden] { display: flex !important; visibility: hidden; }
+[data-design="bento"] .wall-btn { background: var(--x-bg); color: var(--x-ink); }
+[data-design="bento"] .wall-btn:hover { background: var(--x-ink); color: var(--x-tile); }
+[data-design="bento"] #hero-pause { background: var(--x-ink); color: var(--x-tile); }
+[data-design="bento"] .wall-pos { color: var(--x-ink); font-weight: 600; padding-left: 6px; }
+
+/* Rooms: tiles in a grid; the whole tile is the link. */
+[data-design="bento"] .lobby-main { max-width: 1360px; margin: 0 auto; padding: 0 24px 48px; box-sizing: border-box; }
+[data-design="bento"] .lobby-main > #loading { padding-left: 0; }
+[data-design="bento"] .rooms-b { padding-top: 64px; }
+[data-design="bento"] .rooms-b-title { font-family: var(--x-head); font-weight: var(--x-head-weight); font-size: clamp(1.9rem, 3vw, 2.6rem); padding: 0 6px; margin-bottom: 20px; max-width: none; }
+[data-design="bento"] #now-list, [data-design="bento"] #past-list, [data-design="bento"] #call-list, [data-design="bento"] #ws-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 16px; }
+[data-design="bento"] .room-b { background: var(--x-tile); color: var(--x-ink); border: 0; border-radius: var(--x-r); padding: 14px; display: flex; flex-direction: column; }
+[data-design="bento"] .room-b .wrap { padding: 0; max-width: none; }
+[data-design="bento"] .room-b-in, [data-design="bento"] .room-b:nth-child(even) .room-b-in { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 16px; flex: 1; }
+[data-design="bento"] .room-b-wall, [data-design="bento"] .room-b-poster { flex: none; background: var(--x-well); border-radius: var(--x-r-in); padding: 24px; min-height: 260px; box-sizing: border-box; gap: 12px; align-items: flex-end; }
+[data-design="bento"] .room-b-wall img { max-height: 150px; max-width: 46%; }
+[data-design="bento"] .room-b-wall img.lead { max-height: 220px; max-width: 100%; }
+[data-design="bento"] .room-b-poster img { max-height: 300px; }
+[data-design="bento"] .room-b-side { flex: 1; gap: 14px; justify-content: flex-start; }
+[data-design="bento"] .room-b-works { background: var(--x-well); border-radius: var(--x-r-in); padding: 16px; justify-content: center; order: 2; }
+[data-design="bento"] .room-b-works img { max-height: 90px; max-width: 30%; }
+[data-design="bento"] .room-b-text { padding: 0 8px 8px; gap: 4px; flex: 1; }
+[data-design="bento"] .room-b-name { font-family: var(--x-head); font-weight: var(--x-head-weight); font-size: 1.45rem; line-height: 1.35; letter-spacing: 0; }
+[data-design="bento"] .room-b-other, [data-design="bento"] .room-b-meta { color: var(--x-muted); font-size: .95rem; }
+[data-design="bento"] .room-b-go { align-self: flex-start; margin-top: 12px; background: var(--x-accent); color: var(--x-on-accent); border-radius: 999px; padding: 10px 20px; font-weight: 600; }
+[data-design="bento"] .room-b:hover .room-b-go { text-decoration: none; }
+[data-design="bento"] .room-b-tag { border-radius: 999px; color: var(--x-muted); }
+[data-design="bento"] .room-strip { display: none; }
+
+/* Open calls and workshops: a heading tile, then a tile per call. */
+[data-design="bento"] .calls-b, [data-design="bento"] .ws-b { padding-top: 64px; }
+[data-design="bento"] .calls-b-head { background: var(--x-accent); color: var(--x-on-accent); border-radius: var(--x-r); padding: 36px 0 32px; margin-bottom: 16px; border: 0; }
+[data-design="bento"] .ws-b .calls-b-head { background: var(--x-ink); color: var(--x-tile); }
+[data-design="bento"] .calls-b-head .wrap { padding: 0 36px; }
+[data-design="bento"] .calls-b-head .rooms-b-title { padding: 0; color: inherit; margin-bottom: 8px; }
+[data-design="bento"] .call-b { background: var(--x-tile); color: var(--x-ink); border: 0; border-radius: var(--x-r); padding: 14px; }
+[data-design="bento"] .call-b .wrap { padding: 0; max-width: none; }
+[data-design="bento"] .call-b-in { gap: 16px 24px; align-items: stretch; }
+[data-design="bento"] .call-b-in > a:first-child { background: var(--x-well); border-radius: var(--x-r-in); padding: 20px; display: flex; align-items: center; justify-content: center; flex: 0 1 auto; }
+[data-design="bento"] .call-b img { max-height: 240px; }
+[data-design="bento"] .ws-b-blank { width: 180px; height: 220px; border: 0; border-radius: var(--x-r-in); background: var(--x-well); color: var(--x-muted); font-family: var(--x-head); }
+[data-design="bento"] .call-b-text { padding: 12px 10px 10px; }
+[data-design="bento"] .call-b-name { font-family: var(--x-head); font-weight: var(--x-head-weight); font-size: 1.5rem; color: var(--x-ink); }
+[data-design="bento"] .call-b-left { font-family: var(--x-head); font-weight: var(--x-head-weight); color: var(--x-accent); }
+[data-design="bento"] .call-b-when { color: var(--x-muted); }
+[data-design="bento"] .ws-b-phase { border-radius: 999px; border-color: var(--x-accent); color: var(--x-accent); }
+[data-design="bento"] .ws-card[data-phase="call"] .ws-b-phase, [data-design="bento"] .ws-card[data-phase="during"] .ws-b-phase { background: var(--x-accent); color: var(--x-on-accent); }
+[data-design="bento"] .lobby-b .call-b .btn { border-radius: 999px; background: var(--x-ink); border-color: var(--x-ink); color: var(--x-tile); }
+[data-design="bento"] .lobby-b .ws-card .btn-ghost { background: var(--x-bg); border-color: var(--x-bg); color: var(--x-ink); }
+
+/* Footer: a dark tile. */
+[data-design="bento"] .lobby-b .lobby-foot { background: var(--x-ink); color: var(--x-on-ink); border-radius: var(--x-r); max-width: calc(1360px - 48px); width: calc(100% - 48px); margin: 16px auto 24px; box-sizing: border-box; }
+[data-design="bento"] .lobby-foot .wrap { padding-left: 40px; padding-right: 40px; }
+[data-design="bento"] .lobby-foot a { color: var(--x-tile); }
+[data-design="bento"] .lobby-foot .brand-name b { font-family: var(--x-head); font-weight: var(--x-head-weight); }
+[data-design="bento"] .lobby-foot .brand-mark { width: 44px; height: 44px; border-radius: 50%; background: var(--pc-logo, var(--x-accent)) center / contain no-repeat; }
+[data-design="bento"] .foot-col h2, [data-design="bento"] .foot-bottom { color: var(--x-on-ink); }
+[data-design="bento"] .foot-bottom { border-top-color: var(--x-chip); }
+
+@media (max-width: 860px) {
+  [data-design="bento"] .lobby-main { padding-left: 12px; padding-right: 12px; }
+  [data-design="bento"] .wall-hero { grid-template-columns: minmax(0, 1fr); padding: 0 12px; }
+  [data-design="bento"] .wall-head { padding-top: 12px; padding-bottom: 12px; }
+  [data-design="bento"] .wall-top { border-radius: 28px; }
+  [data-design="bento"] .wall-name { padding: 28px 22px 0; font-size: clamp(2.6rem, 13vw, 3.4rem); }
+  [data-design="bento"] .wall-lead, [data-design="bento"] .wall-actions { padding-left: 22px; padding-right: 22px; }
+  [data-design="bento"] .wall-lead { font-size: 1rem; padding-top: 14px; }
+  [data-design="bento"] .wall-actions { padding-top: 20px; padding-bottom: 28px; margin-bottom: 12px; }
+  [data-design="bento"] .wall-art { grid-column: 1; grid-row: 5; min-height: 0; border-width: 12px 12px 0; padding: 20px; }
+  [data-design="bento"] .wall-art img { max-height: 380px; }
+  [data-design="bento"] .wall-label { grid-column: 1; grid-row: 6; order: 0; padding: 14px 18px 2px; }
+  [data-design="bento"] .wall-ctrl { grid-column: 1; grid-row: 7; order: 0; padding: 8px 18px 18px; }
+  [data-design="bento"] .pc-stats { grid-column: 1; grid-row: 8; padding-top: 12px; gap: 12px; }
+  [data-design="bento"] .pc-stat b { font-size: 1.8rem; }
+  [data-design="bento"] .wall-nav a { padding: 0 10px; }
+  [data-design="bento"] .lobby-b .lobby-foot { width: calc(100% - 24px); }
+  [data-design="bento"] .lobby-foot .wrap { padding-left: 22px; padding-right: 22px; }
+  [data-design="bento"] .calls-b-head .wrap { padding: 0 22px; }
+}
+
+/* ========== Exhibition page ========== */
+[data-design="bento"] .site-head { background: transparent; border: 0; padding: 20px 24px 0; }
+[data-design="bento"] .site-head .wrap { background: var(--x-tile); border-radius: 999px; max-width: 1312px; padding: 8px 12px 8px 14px; min-height: 0; }
+[data-design="bento"] .site-head .brand-mark { width: 40px; height: 40px; border-radius: 50%; background: var(--x-ink); }
+[data-design="bento"] .site-head .nav a { border-radius: 999px; }
+[data-design="bento"] .site-head .lang-switch { background: var(--x-bg); border: 0; }
+[data-design="bento"] .site-head .lang-switch a[aria-current="true"] { background: var(--x-ink); color: var(--x-tile); }
+[data-design="bento"] .ornament { display: none; }
+[data-design="bento"] .ex-wall { background: transparent; padding: 16px 24px 0; }
+[data-design="bento"] .ex-wall > .wrap { background: var(--x-ink); color: var(--x-tile); border-radius: var(--x-r); max-width: 1312px; padding: 0 40px; }
+[data-design="bento"] .ex-wall .hero { padding: 44px 0; }
+[data-design="bento"] .ex-wall .crumbs, [data-design="bento"] .ex-wall .crumbs a, [data-design="bento"] .ex-other, [data-design="bento"] .ex-call, [data-design="bento"] .ex-wall .subtitle { color: var(--x-on-ink); }
+[data-design="bento"] .ex-call strong { color: var(--x-tile); }
+[data-design="bento"] .ex-wall .hero h1 { font-family: var(--x-head); font-weight: var(--x-head-weight); }
+[data-design="bento"] .ex-wall .btn { background: var(--x-accent); border-color: var(--x-accent); color: var(--x-on-accent); border-radius: 999px; }
+[data-design="bento"] .ex-wall .hero-image { background: var(--x-tile); border-radius: var(--x-r-in); padding: 20px; }
+[data-design="bento"] .ex-wall .hero-image img { box-shadow: none; margin: 0 auto; }
+[data-design="bento"] #statement { padding-top: 24px; }
+[data-design="bento"] .statement { background: var(--x-tile); border-radius: var(--x-r); padding: 28px 32px; max-width: none; }
+[data-design="bento"] .toolbar-band { background: transparent; padding: 16px 24px 0; margin-bottom: 16px; }
+[data-design="bento"] .toolbar { background: var(--x-tile); border-radius: var(--x-r); max-width: 1312px; padding: 12px 14px; box-shadow: 0 6px 20px rgba(20, 20, 20, 0.06); }
+[data-design="bento"] .seg { background: var(--x-bg); border-radius: 999px; padding: 4px; gap: 4px; }
+[data-design="bento"] .seg button { border-radius: 999px; }
+[data-design="bento"] .seg button[aria-pressed="true"] { background: var(--x-ink); color: var(--x-tile); }
+[data-design="bento"] .toolbar select.search, [data-design="bento"] .toolbar input.search { background: var(--x-bg); border: 1px solid transparent; border-radius: 999px; padding: 0 18px; }
+[data-design="bento"] .toolbar input.search { border-color: var(--x-line); }
+[data-design="bento"] #works { gap: 16px; padding-bottom: 64px; }
+[data-design="bento"] main > .wrap { max-width: 1360px; padding: 0 24px; }
+[data-design="bento"] .works .mcol { gap: 16px; }
+[data-design="bento"] .work-card { background: var(--x-tile); border-radius: var(--x-r); padding: 14px; gap: 14px; }
+[data-design="bento"] .work-card .frame { background: var(--x-well); border-radius: var(--x-r-in); padding: 28px; align-items: center; }
+[data-design="bento"] .work-card .label { padding: 0 8px 8px; }
+[data-design="bento"] .label .no { color: var(--x-accent); font-weight: 600; }
+[data-design="bento"] .work-card .title { font-family: var(--x-head); font-weight: var(--x-head-weight); }
+[data-design="bento"] .site-foot { background: var(--x-ink); color: var(--x-on-ink); border: 0; border-radius: var(--x-r); max-width: 1312px; width: calc(100% - 48px); margin: 0 auto 24px; box-sizing: border-box; padding: 28px 0; }
+[data-design="bento"] .site-foot a { color: var(--x-tile); }
+@media (max-width: 700px) {
+  [data-design="bento"] .site-head, [data-design="bento"] .ex-wall, [data-design="bento"] .toolbar-band { padding-left: 12px; padding-right: 12px; }
+  [data-design="bento"] .site-head .wrap { border-radius: 24px; }
+  [data-design="bento"] .ex-wall > .wrap { padding: 0 22px; }
+  [data-design="bento"] .ex-wall .hero { padding: 28px 0; }
+  [data-design="bento"] main > .wrap { padding: 0 12px; }
+  [data-design="bento"] .site-foot { width: calc(100% - 24px); }
+}
+
+/* ========== Halftone dots on the solid tiles (owner 2026-12-21: "ไม่จืดชืด", picked "จุดแบบมีการไล่ค่าน้ำหนัก") ==========
+   Always on with the Bento look. Dots grow from nothing to large toward the bottom-right corner, over a dark
+   gradient with a soft accent glow. Dot images: /img/halftone-light.svg, /img/halftone-gold.svg (Poh-Chang colours),
+   18 px grid anchored at the corner, so the dot size never scales. Used on the dark name tile (drawn once behind the
+   three hero cells as .wall-hero::before so the dots run on), the open-call / workshop heading tiles, the exhibition
+   heading tile and the footers. Other samples shown to the owner (glow, plain dots, Thai lattice, waves) were not kept. */
+[data-design="bento"] {
+  --x-tex-ink: url("/img/halftone-light.svg"),
+               radial-gradient(110% 90% at 100% 100%, color-mix(in srgb, var(--x-accent) 40%, transparent) 0%, transparent 65%),
+               linear-gradient(150deg, var(--x-ink) 0%, color-mix(in srgb, var(--x-ink) 88%, var(--x-accent)) 100%);
+  --x-tex-accent: url("/img/halftone-light.svg"),
+                  linear-gradient(120deg, var(--x-accent) 0%, color-mix(in srgb, var(--x-accent) 75%, var(--x-ink)) 100%);
+}
+[data-design="bento"][data-palette="pohchang"] {
+  --x-tex-ink: url("/img/halftone-gold.svg"),
+               radial-gradient(110% 90% at 100% 100%, rgba(165, 28, 28, 0.45) 0%, transparent 65%),
+               linear-gradient(150deg, #15110e 0%, #241710 100%);
+}
+[data-design="bento"][data-palette="pohchang"][data-mood="mourning"] {
+  --x-tex-ink: url("/img/halftone-gold.svg"), linear-gradient(150deg, #15110e 0%, #241710 100%);
+}
+[data-design="bento"] .wall-hero::before { content: ""; grid-column: 1; grid-row: 2 / 5; border-radius: var(--x-r); }
+[data-design="bento"] .wall-name, [data-design="bento"] .wall-lead, [data-design="bento"] .wall-actions { background: transparent; position: relative; z-index: 1; }
+[data-design="bento"] .wall-hero::before, [data-design="bento"] .ws-b .calls-b-head, [data-design="bento"] .lobby-b .lobby-foot,
+[data-design="bento"] .ex-wall > .wrap, [data-design="bento"] .site-foot { background-color: var(--x-ink); background-image: var(--x-tex-ink); }
+[data-design="bento"] .calls-b-head { background-color: var(--x-accent); background-image: var(--x-tex-accent); }
+[data-design="bento"] .wall-hero::before, [data-design="bento"] .calls-b-head, [data-design="bento"] .ws-b .calls-b-head,
+[data-design="bento"] .lobby-b .lobby-foot, [data-design="bento"] .ex-wall > .wrap, [data-design="bento"] .site-foot {
+  background-repeat: no-repeat; background-position: right bottom, 0 0, 0 0; background-size: auto, 100% 100%, 100% 100%;
+}
+@media (max-width: 860px) { [data-design="bento"] .wall-hero::before { margin-bottom: 12px; } }

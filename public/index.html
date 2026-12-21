@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>หอศิลป์ออนไลน์</title>
-  <script src="/js/design-early.js"></script>
+  <script src="/js/design-early.js?v=2"></script>
   <meta name="description" content="นิทรรศการศิลปะออนไลน์ ที่กำลังจัดแสดงและนิทรรศการที่ผ่านมา">
   <link rel="stylesheet" href="/css/themes.css?v=7">
   <link rel="stylesheet" href="/css/base.css?v=12">
   <link rel="stylesheet" href="/css/lobby.css?v=7">
   <link rel="stylesheet" href="/css/lobby-pohchang.css?v=5">
-  <script type="module" src="/js/lobby.js?v=14"></script>
+  <link rel="stylesheet" href="/css/look-bento.css?v=3">
+  <link rel="stylesheet" href="/css/look-studio.css?v=1">
+  <script type="module" src="/js/lobby.js?v=16"></script>
 </head>
 <body class="lobby-b">
   <a class="sr-only" href="#main" data-i18n="skip">ข้ามไปเนื้อหา</a>
@@ -52,6 +54,8 @@
       </div>
       <figure class="wall-art" id="hero-art"></figure>
     </div>
+    <!-- Studio look only (chosen in /admin): three works hung a little off-straight, each with a typed label. -->
+    <ul class="wrap st-wall" id="st-wall" hidden></ul>
 
     <h1 class="wall-name" id="site-name">หอศิลป์ออนไลน์</h1>
   </section>

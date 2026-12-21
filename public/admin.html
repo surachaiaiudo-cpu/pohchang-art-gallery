@@ -55,17 +55,21 @@
         <form id="site-form" novalidate>
           <div class="card">
             <h2>หน้าตาหน้าแรก</h2>
-            <p class="small muted">เลือกแบบของหน้าแรกหอศิลป์ หน้านิทรรศการแต่ละงานยังใช้ธีมของงานนั้นเหมือนเดิม</p>
+            <p class="small muted">เลือกแบบของหน้าแรกหอศิลป์ แบบ B และแบบเพาะช่างเปลี่ยนเฉพาะหน้าแรก (หน้านิทรรศการใช้ธีมของแต่ละงาน) · แบบ Bento และแบบผนังสตูดิโอเปลี่ยนทั้งหน้าแรกและหน้านิทรรศการทุกงาน</p>
             <div class="grid-3">
               <div class="field"><label for="st-home_design">แบบหน้าแรก</label><select id="st-home_design">
                 <option value="b">แบบ B: ผนังแกลเลอรี (ขาว เรียบ)</option>
                 <option value="pohchang">แบบเพาะช่าง: โปสเตอร์ ดำครั่ง ทอง ชาด</option>
+                <option value="bento">แบบ Bento: กล่องมุมโค้ง สีเทาอุ่น เน้นน้ำเงิน</option>
+                <option value="bento-pohchang">แบบ Bento: สีเพาะช่าง (ดำครั่ง ทอง ชาด)</option>
+                <option value="studio">แบบผนังสตูดิโอ: ภาพแขวนไม่เข้ากริด สีกระดาษ เน้นส้มอิฐ</option>
+                <option value="studio-pohchang">แบบผนังสตูดิโอ: สีเพาะช่าง (ดำครั่ง ทอง ชาด)</option>
               </select></div>
-              <div class="field"><label for="st-home_mood">โทนสี (แบบเพาะช่าง)</label><select id="st-home_mood">
+              <div class="field"><label for="st-home_mood">โทนสี (แบบที่ใช้สีเพาะช่าง)</label><select id="st-home_mood">
                 <option value="">ปกติ: ดำครั่ง ทอง ชาด</option>
                 <option value="mourning">ไว้ทุกข์: เปลี่ยนสีชาดเป็นน้ำตาลเข้ม</option>
               </select></div>
-              <div class="field"><label for="st-logo_url">ลิงก์ภาพตราสัญลักษณ์ (แบบเพาะช่าง)</label><input id="st-logo_url" type="url" placeholder="https://"><span class="hint">ภาพสี่เหลี่ยมจัตุรัส พื้นโปร่งใสหรือพื้นเข้ม เว้นว่าง = ใช้ตราวิทยาลัยเพาะช่าง (สีทอง)</span></div>
+              <div class="field"><label for="st-logo_url">ลิงก์ภาพตราสัญลักษณ์ (แบบเพาะช่าง / Bento / ผนังสตูดิโอ)</label><input id="st-logo_url" type="url" placeholder="https://"><span class="hint">ภาพสี่เหลี่ยมจัตุรัส พื้นโปร่งใสหรือพื้นเข้ม เว้นว่าง = ใช้ตราวิทยาลัยเพาะช่าง (สีทอง)</span></div>
             </div>
           </div>
           <div class="card">
