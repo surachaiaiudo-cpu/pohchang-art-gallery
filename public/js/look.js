@@ -10,7 +10,6 @@
 // ?design=<value>[&mood=mourning] previews a look without changing the setting; the preview lasts for this browser
 // tab (sessionStorage), so the exhibition pages opened from the previewed home page show it too.
 // The look is remembered (localStorage) so design-early.js can put it back before the first paint.
-const TEXTURES = ['glow', 'dots', 'thai', 'wave', 'halftone'];
 const VALUES = ['b', 'pohchang', 'bento', 'bento-pohchang', 'studio', 'studio-pohchang'];
 
 export function parseLook(value, wantMood) {
@@ -44,11 +43,6 @@ export function setLook(look, { page = 'home' } = {}) {
   set('design', look.design === 'b' ? '' : look.design);
   set('palette', look.palette);
   set('mood', look.mood);
-  // Pattern samples for the Bento look (owner 2026-12-21): ?texture=glow|dots|thai|wave, kept for this tab.
-  const q = new URLSearchParams(location.search).get('texture');
-  let tex = '';
-  try { if (q !== null) sessionStorage.setItem('look-texture', q); tex = sessionStorage.getItem('look-texture') || ''; } catch { tex = q || ''; }
-  if (show && look.design === 'bento' && TEXTURES.includes(tex)) root.dataset.texture = tex; else delete root.dataset.texture;
   if (!look.preview) try { localStorage.setItem('home-look', JSON.stringify({ design: look.value, mood: look.mood })); } catch { /* ignore */ }
 }
 

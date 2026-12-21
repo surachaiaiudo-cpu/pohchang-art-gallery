@@ -200,85 +200,34 @@ html[data-design="bento"] .pc-stats.pc-only { display: grid !important; }
   [data-design="bento"] .site-foot { width: calc(100% - 24px); }
 }
 
-/* ========== Patterns on the solid tiles (owner 2026-12-21: "ไม่จืดชืด") ==========
-   <html data-texture="glow|dots|thai|wave">. Sample picker for the owner: ?texture=<name> previews one (look.js).
-   Applied to the dark name tile (drawn once behind the three hero cells as .wall-hero::before so the pattern is
-   continuous), the accent/heading tiles of open calls and workshops, the exhibition heading tile and the footers.
-   Patterns stay faint (text contrast unchanged in practice: ≤ 14% white lines/dots, gradients stay dark). */
-[data-design="bento"] { --x-pat: rgba(255, 255, 255, 0.13); }
-[data-design="bento"][data-palette="pohchang"] { --x-pat: rgba(200, 160, 74, 0.22); }
-[data-design="bento"][data-palette="pohchang"][data-texture="dots"] { --x-tex-ink: radial-gradient(80% 80% at 100% 0%, var(--x-ink) 20%, transparent 75%), radial-gradient(rgba(200, 160, 74, 0.4) 1.5px, transparent 2px); }
-
-[data-design="bento"][data-texture] .wall-hero::before { content: ""; grid-column: 1; grid-row: 2 / 5; border-radius: var(--x-r); background: var(--x-ink); background-image: var(--x-tex-ink); }
-[data-design="bento"][data-texture] .wall-name, [data-design="bento"][data-texture] .wall-lead, [data-design="bento"][data-texture] .wall-actions { background: transparent; position: relative; z-index: 1; }
-[data-design="bento"][data-texture] .ws-b .calls-b-head, [data-design="bento"][data-texture] .lobby-b .lobby-foot,
-[data-design="bento"][data-texture] .ex-wall > .wrap, [data-design="bento"][data-texture] .site-foot { background-color: var(--x-ink); background-image: var(--x-tex-ink); }
-[data-design="bento"][data-texture] .calls-b-head { background-color: var(--x-accent); background-image: var(--x-tex-accent); }
-[data-design="bento"][data-texture] .ws-b .calls-b-head { background-color: var(--x-ink); background-image: var(--x-tex-ink); }
-@media (max-width: 860px) { [data-design="bento"][data-texture] .wall-hero::before { grid-column: 1; grid-row: 2 / 5; margin-bottom: 12px; } }
-
-/* 1. Soft gradient with a glow of the accent in one corner */
-[data-design="bento"][data-texture="glow"] {
-  --x-tex-ink: radial-gradient(120% 90% at 100% 100%, color-mix(in srgb, var(--x-accent) 55%, transparent) 0%, transparent 60%),
-               radial-gradient(70% 60% at 0% 0%, rgba(255, 255, 255, 0.10) 0%, transparent 70%),
-               linear-gradient(150deg, var(--x-ink) 0%, color-mix(in srgb, var(--x-ink) 82%, var(--x-accent)) 100%);
-  --x-tex-accent: radial-gradient(90% 120% at 0% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 60%),
-                  linear-gradient(120deg, var(--x-accent) 0%, color-mix(in srgb, var(--x-accent) 70%, var(--x-ink)) 100%);
-}
-[data-design="bento"][data-palette="pohchang"][data-texture="glow"] {
-  --x-tex-ink: radial-gradient(120% 90% at 100% 100%, rgba(165, 28, 28, 0.55) 0%, transparent 60%),
-               radial-gradient(70% 60% at 0% 0%, rgba(200, 160, 74, 0.22) 0%, transparent 70%),
-               linear-gradient(150deg, #15110e 0%, #2a1a12 100%);
-}
-
-/* 2. Fine dot grid, fading toward one corner */
-[data-design="bento"][data-texture="dots"] {
-  --x-tex-ink: radial-gradient(80% 80% at 100% 0%, var(--x-ink) 20%, transparent 75%),
-               radial-gradient(rgba(255, 255, 255, 0.24) 1.5px, transparent 2px);
-  --x-tex-accent: radial-gradient(80% 80% at 100% 0%, var(--x-accent) 15%, transparent 75%),
-                  radial-gradient(rgba(255, 255, 255, 0.22) 1.3px, transparent 1.7px);
-}
-[data-design="bento"][data-texture="dots"] .wall-hero::before,
-[data-design="bento"][data-texture="dots"] .calls-b-head, [data-design="bento"][data-texture="dots"] .lobby-b .lobby-foot,
-[data-design="bento"][data-texture="dots"] .ex-wall > .wrap, [data-design="bento"][data-texture="dots"] .site-foot { background-size: 100% 100%, 18px 18px; }
-
-/* 3. Thai geometric lattice: diamonds with a small four-petal flower (ประจำยาม) at each crossing */
-[data-design="bento"][data-texture="thai"] {
-  --x-tex-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.13' stroke-width='1'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z'/%3E%3Cpath d='M24 18c3 3 3 3 0 6c-3-3-3-3 0-6zM24 30c3-3 3-3 0-6c-3 3-3 3 0 6zM18 24c3-3 3-3 6 0c-3 3-3 3-6 0zM30 24c-3-3-3-3-6 0c3 3 3 3 6 0z'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='48' cy='0' r='3'/%3E%3Ccircle cx='0' cy='48' r='3'/%3E%3Ccircle cx='48' cy='48' r='3'/%3E%3C/g%3E%3C/svg%3E");
-  --x-tex-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.2' stroke-width='1'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z'/%3E%3Cpath d='M24 18c3 3 3 3 0 6c-3-3-3-3 0-6zM24 30c3-3 3-3 0-6c-3 3-3 3 0 6zM18 24c3-3 3-3 6 0c-3 3-3 3-6 0zM30 24c-3-3-3-3-6 0c3 3 3 3 6 0z'/%3E%3C/g%3E%3C/svg%3E");
-}
-[data-design="bento"][data-palette="pohchang"][data-texture="thai"] {
-  --x-tex-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23c8a04a' stroke-opacity='0.28' stroke-width='1'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z'/%3E%3Cpath d='M24 18c3 3 3 3 0 6c-3-3-3-3 0-6zM24 30c3-3 3-3 0-6c-3 3-3 3 0 6zM18 24c3-3 3-3 6 0c-3 3-3 3-6 0zM30 24c-3-3-3-3-6 0c3 3 3 3 6 0z'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='48' cy='0' r='3'/%3E%3Ccircle cx='0' cy='48' r='3'/%3E%3Ccircle cx='48' cy='48' r='3'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* 4. Flowing lines (contour waves) */
-[data-design="bento"][data-texture="wave"] {
-  --x-tex-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40' viewBox='0 0 160 40'%3E%3Cpath d='M0 20c20-14 40-14 60 0s40 14 60 0s30-10 40-4' fill='none' stroke='%23ffffff' stroke-opacity='0.12' stroke-width='1.2'/%3E%3C/svg%3E"),
-               radial-gradient(120% 90% at 100% 100%, color-mix(in srgb, var(--x-accent) 35%, transparent) 0%, transparent 60%);
-  --x-tex-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40' viewBox='0 0 160 40'%3E%3Cpath d='M0 20c20-14 40-14 60 0s40 14 60 0s30-10 40-4' fill='none' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='1.2'/%3E%3C/svg%3E");
-}
-[data-design="bento"][data-palette="pohchang"][data-texture="wave"] {
-  --x-tex-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40' viewBox='0 0 160 40'%3E%3Cpath d='M0 20c20-14 40-14 60 0s40 14 60 0s30-10 40-4' fill='none' stroke='%23c8a04a' stroke-opacity='0.25' stroke-width='1.2'/%3E%3C/svg%3E"),
-               radial-gradient(120% 90% at 100% 100%, rgba(165, 28, 28, 0.4) 0%, transparent 60%);
-}
-
-/* 5. Halftone (owner's pick 2026-12-21: "จุดแบบมีการไล่ค่าน้ำหนัก"): dots that grow from nothing to large toward
-   the bottom-right corner, over a dark gradient with a soft accent glow. Dot images: /img/halftone-light.svg,
-   /img/halftone-gold.svg (Poh-Chang colours), 18 px grid, anchored at the corner so the dot size never scales. */
-[data-design="bento"][data-texture="halftone"] {
+/* ========== Halftone dots on the solid tiles (owner 2026-12-21: "ไม่จืดชืด", picked "จุดแบบมีการไล่ค่าน้ำหนัก") ==========
+   Always on with the Bento look. Dots grow from nothing to large toward the bottom-right corner, over a dark
+   gradient with a soft accent glow. Dot images: /img/halftone-light.svg, /img/halftone-gold.svg (Poh-Chang colours),
+   18 px grid anchored at the corner, so the dot size never scales. Used on the dark name tile (drawn once behind the
+   three hero cells as .wall-hero::before so the dots run on), the open-call / workshop heading tiles, the exhibition
+   heading tile and the footers. Other samples shown to the owner (glow, plain dots, Thai lattice, waves) were not kept. */
+[data-design="bento"] {
   --x-tex-ink: url("/img/halftone-light.svg"),
                radial-gradient(110% 90% at 100% 100%, color-mix(in srgb, var(--x-accent) 40%, transparent) 0%, transparent 65%),
                linear-gradient(150deg, var(--x-ink) 0%, color-mix(in srgb, var(--x-ink) 88%, var(--x-accent)) 100%);
   --x-tex-accent: url("/img/halftone-light.svg"),
                   linear-gradient(120deg, var(--x-accent) 0%, color-mix(in srgb, var(--x-accent) 75%, var(--x-ink)) 100%);
 }
-[data-design="bento"][data-palette="pohchang"][data-texture="halftone"] {
+[data-design="bento"][data-palette="pohchang"] {
   --x-tex-ink: url("/img/halftone-gold.svg"),
                radial-gradient(110% 90% at 100% 100%, rgba(165, 28, 28, 0.45) 0%, transparent 65%),
                linear-gradient(150deg, #15110e 0%, #241710 100%);
 }
-[data-design="bento"][data-texture="halftone"] .wall-hero::before,
-[data-design="bento"][data-texture="halftone"] .calls-b-head, [data-design="bento"][data-texture="halftone"] .lobby-b .lobby-foot,
-[data-design="bento"][data-texture="halftone"] .ex-wall > .wrap, [data-design="bento"][data-texture="halftone"] .site-foot {
+[data-design="bento"][data-palette="pohchang"][data-mood="mourning"] {
+  --x-tex-ink: url("/img/halftone-gold.svg"), linear-gradient(150deg, #15110e 0%, #241710 100%);
+}
+[data-design="bento"] .wall-hero::before { content: ""; grid-column: 1; grid-row: 2 / 5; border-radius: var(--x-r); }
+[data-design="bento"] .wall-name, [data-design="bento"] .wall-lead, [data-design="bento"] .wall-actions { background: transparent; position: relative; z-index: 1; }
+[data-design="bento"] .wall-hero::before, [data-design="bento"] .ws-b .calls-b-head, [data-design="bento"] .lobby-b .lobby-foot,
+[data-design="bento"] .ex-wall > .wrap, [data-design="bento"] .site-foot { background-color: var(--x-ink); background-image: var(--x-tex-ink); }
+[data-design="bento"] .calls-b-head { background-color: var(--x-accent); background-image: var(--x-tex-accent); }
+[data-design="bento"] .wall-hero::before, [data-design="bento"] .calls-b-head, [data-design="bento"] .lobby-b .lobby-foot,
+[data-design="bento"] .ex-wall > .wrap, [data-design="bento"] .site-foot {
   background-repeat: no-repeat; background-position: right bottom, 0 0, 0 0; background-size: auto, 100% 100%, 100% 100%;
 }
+@media (max-width: 860px) { [data-design="bento"] .wall-hero::before { margin-bottom: 12px; } }

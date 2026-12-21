@@ -322,6 +322,8 @@ contents`) and `public/css/look-studio.css` (thin rules, mono labels, serif name
 the seal + organiser and the stats (`.pc-only` parts). Room strips are hidden in both. `?design=<value>` previews a
 look **for the browser tab** (sessionStorage `look-preview`, so exhibition pages opened from it show it too); close
 the tab to end the preview. Fonts: Anuphan (bento), Noto Serif Thai + IBM Plex Mono (studio), Chonburi (Poh-Chang colours).
+Bento's solid tiles always carry halftone dots that grow toward the bottom-right corner over a dark gradient
+(owner 2026-12-21; `public/img/halftone-light.svg` / `halftone-gold.svg`, end of look-bento.css).
 
 Endless loops on the home page (owner, 2026-11-12): (1) Poh-Chang design: the gold band of exhibition names under the
 hero; (2) both designs: a strip of up to 12 works (not those already on the room's wall) under each room of "on view"
