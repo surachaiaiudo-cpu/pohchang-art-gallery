@@ -10,7 +10,7 @@
 // ?design=<value>[&mood=mourning] previews a look without changing the setting; the preview lasts for this browser
 // tab (sessionStorage), so the exhibition pages opened from the previewed home page show it too.
 // The look is remembered (localStorage) so design-early.js can put it back before the first paint.
-const TEXTURES = ['glow', 'dots', 'thai', 'wave'];
+const TEXTURES = ['glow', 'dots', 'thai', 'wave', 'halftone'];
 const VALUES = ['b', 'pohchang', 'bento', 'bento-pohchang', 'studio', 'studio-pohchang'];
 
 export function parseLook(value, wantMood) {

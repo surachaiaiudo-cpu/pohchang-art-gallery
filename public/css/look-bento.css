@@ -261,3 +261,24 @@ html[data-design="bento"] .pc-stats.pc-only { display: grid !important; }
   --x-tex-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40' viewBox='0 0 160 40'%3E%3Cpath d='M0 20c20-14 40-14 60 0s40 14 60 0s30-10 40-4' fill='none' stroke='%23c8a04a' stroke-opacity='0.25' stroke-width='1.2'/%3E%3C/svg%3E"),
                radial-gradient(120% 90% at 100% 100%, rgba(165, 28, 28, 0.4) 0%, transparent 60%);
 }
+
+/* 5. Halftone (owner's pick 2026-12-21: "จุดแบบมีการไล่ค่าน้ำหนัก"): dots that grow from nothing to large toward
+   the bottom-right corner, over a dark gradient with a soft accent glow. Dot images: /img/halftone-light.svg,
+   /img/halftone-gold.svg (Poh-Chang colours), 18 px grid, anchored at the corner so the dot size never scales. */
+[data-design="bento"][data-texture="halftone"] {
+  --x-tex-ink: url("/img/halftone-light.svg"),
+               radial-gradient(110% 90% at 100% 100%, color-mix(in srgb, var(--x-accent) 40%, transparent) 0%, transparent 65%),
+               linear-gradient(150deg, var(--x-ink) 0%, color-mix(in srgb, var(--x-ink) 88%, var(--x-accent)) 100%);
+  --x-tex-accent: url("/img/halftone-light.svg"),
+                  linear-gradient(120deg, var(--x-accent) 0%, color-mix(in srgb, var(--x-accent) 75%, var(--x-ink)) 100%);
+}
+[data-design="bento"][data-palette="pohchang"][data-texture="halftone"] {
+  --x-tex-ink: url("/img/halftone-gold.svg"),
+               radial-gradient(110% 90% at 100% 100%, rgba(165, 28, 28, 0.45) 0%, transparent 65%),
+               linear-gradient(150deg, #15110e 0%, #241710 100%);
+}
+[data-design="bento"][data-texture="halftone"] .wall-hero::before,
+[data-design="bento"][data-texture="halftone"] .calls-b-head, [data-design="bento"][data-texture="halftone"] .lobby-b .lobby-foot,
+[data-design="bento"][data-texture="halftone"] .ex-wall > .wrap, [data-design="bento"][data-texture="halftone"] .site-foot {
+  background-repeat: no-repeat; background-position: right bottom, 0 0, 0 0; background-size: auto, 100% 100%, 100% 100%;
+}
