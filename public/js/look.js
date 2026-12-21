@@ -12,6 +12,9 @@
 // The look is remembered (localStorage) so design-early.js can put it back before the first paint.
 const VALUES = ['b', 'pohchang', 'bento', 'bento-pohchang', 'studio', 'studio-pohchang'];
 
+// Read when the page starts: the exhibition page rewrites its address (filters) before the settings arrive.
+const START_QUERY = new URLSearchParams(location.search);
+
 export function parseLook(value, wantMood) {
   const v = VALUES.includes(value) ? value : 'b';
   const design = v.split('-')[0];
@@ -22,7 +25,7 @@ export function parseLook(value, wantMood) {
 
 // The look to show: a preview in the address (kept for the tab) or the one in this tab's preview, else the setting.
 export function chosenLook(site) {
-  const q = new URLSearchParams(location.search);
+  const q = START_QUERY;
   let preview = null;
   if (VALUES.includes(q.get('design'))) {
     preview = { design: q.get('design'), mood: q.get('mood') || '' };
