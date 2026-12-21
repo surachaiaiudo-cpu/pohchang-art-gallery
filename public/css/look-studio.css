@@ -155,7 +155,7 @@ html[data-design="studio"] .pc-brand.pc-only { display: flex !important; }
 /* ========== Exhibition page ========== */
 [data-design="studio"] .site-head { background: var(--x-bg); border-bottom: 1px solid var(--x-rule); }
 [data-design="studio"] .site-head .wrap { max-width: 1440px; padding-left: var(--x-pad); padding-right: var(--x-pad); }
-[data-design="studio"] .site-head .brand-mark { display: none; }
+[data-design="studio"] .site-head .brand-mark { width: 44px; height: 44px; border-radius: 50%; background: var(--pc-logo, url("/img/pohchang-seal-gold.png")) center / contain no-repeat; }
 [data-design="studio"] .site-head .brand-name b { font-family: var(--x-serif); font-weight: 600; font-size: 1.4rem; }
 [data-design="studio"][data-palette="pohchang"] .site-head .brand-name b { font-weight: 400; }
 [data-design="studio"] .site-head .nav { font-family: var(--x-mono); font-size: .875rem; }
