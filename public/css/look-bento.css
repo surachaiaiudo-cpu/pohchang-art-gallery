@@ -226,8 +226,8 @@ html[data-design="bento"] .pc-stats.pc-only { display: grid !important; }
 [data-design="bento"] .wall-hero::before, [data-design="bento"] .ws-b .calls-b-head, [data-design="bento"] .lobby-b .lobby-foot,
 [data-design="bento"] .ex-wall > .wrap, [data-design="bento"] .site-foot { background-color: var(--x-ink); background-image: var(--x-tex-ink); }
 [data-design="bento"] .calls-b-head { background-color: var(--x-accent); background-image: var(--x-tex-accent); }
-[data-design="bento"] .wall-hero::before, [data-design="bento"] .calls-b-head, [data-design="bento"] .lobby-b .lobby-foot,
-[data-design="bento"] .ex-wall > .wrap, [data-design="bento"] .site-foot {
+[data-design="bento"] .wall-hero::before, [data-design="bento"] .calls-b-head, [data-design="bento"] .ws-b .calls-b-head,
+[data-design="bento"] .lobby-b .lobby-foot, [data-design="bento"] .ex-wall > .wrap, [data-design="bento"] .site-foot {
   background-repeat: no-repeat; background-position: right bottom, 0 0, 0 0; background-size: auto, 100% 100%, 100% 100%;
 }
 @media (max-width: 860px) { [data-design="bento"] .wall-hero::before { margin-bottom: 12px; } }
