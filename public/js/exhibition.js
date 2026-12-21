@@ -223,6 +223,9 @@ async function applySiteLook() {
     const { site } = await api('/api/site');
     const look = chosenLook(site || {});
     setLook(look, { page: 'exhibition' });
+    // The college seal (or the logo set in /admin) in the header, as on the home page (owner 2026-12-21).
+    const seal = (site && site.logo_url) || '/img/pohchang-seal-gold.png';
+    document.documentElement.style.setProperty('--pc-logo', `url("${seal.replace(/["\\\n]/g, '')}")`);
     if (look.design === 'bento') loadFonts(['Anuphan']);
     if (look.design === 'studio') loadFonts(['Noto Serif Thai', 'IBM Plex Mono']);
     if (look.palette && look.design !== 'pohchang') loadFonts(['Chonburi']);
