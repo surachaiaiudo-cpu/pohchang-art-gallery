@@ -247,15 +247,40 @@ async function main() {
 // ---------------------------------------------------------------- gallery settings (home hero + footer)
 const SITE_FIELDS = ['hero_title', 'hero_lead', 'org_name', 'address'].flatMap((k) => ['th', 'en', 'zh'].map((l) => `${k}_${l}`))
   .concat(['email', 'phone', 'website', 'facebook', 'instagram', 'youtube', 'tiktok', 'line', 'home_design', 'home_mood', 'logo_url']);
+// Owner 2026-12-22: preview the chosen look before saving, the tone only where it applies, a save bar that stays on
+// screen and a warning when leaving with unsaved changes (as in the exhibition settings tab).
+let siteDirty = false;
+function setSiteDirty(v) {
+  siteDirty = v;
+  $('site-dirty').hidden = !v;
+  $('site-savebar').classList.toggle('is-dirty', v);
+}
+function syncLook() {
+  const design = $('st-home_design').value;
+  const pohchangColours = design === 'pohchang' || design.endsWith('-pohchang');
+  $('st-home_mood').disabled = !pohchangColours;
+  $('st-mood-field').classList.toggle('is-off', !pohchangColours);
+  $('st-mood-hint').textContent = pohchangColours ? '' : 'ใช้ได้เฉพาะแบบที่ใช้สีเพาะช่าง';
+  const mood = pohchangColours && $('st-home_mood').value === 'mourning' ? '&mood=mourning' : '';
+  // ?design=… previews the look for that browser tab only (look.js); the setting is not changed.
+  $('st-preview').href = `/?design=${encodeURIComponent(design)}${mood}`;
+}
 async function loadSite() {
+  if (siteDirty) return; // coming back to the tab keeps what was typed
   const { site } = await api('/api/admin/site');
   for (const k of SITE_FIELDS) $(`st-${k}`).value = site[k] || '';
+  syncLook();
 }
+$('site-form').addEventListener('input', () => setSiteDirty(true));
+$('site-form').addEventListener('change', (e) => { setSiteDirty(true); if (e.target.id === 'st-home_design' || e.target.id === 'st-home_mood') syncLook(); });
+$('site-undo').addEventListener('click', () => { setSiteDirty(false); loadSite().catch((err) => toast(err.message, 'error')); });
+window.addEventListener('beforeunload', (e) => { if (siteDirty) { e.preventDefault(); e.returnValue = ''; } });
 $('site-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('site-err').textContent = '';
   try {
     await api('/api/admin/site', { method: 'PUT', body: Object.fromEntries(SITE_FIELDS.map((k) => [k, $(`st-${k}`).value.trim()])) });
+    setSiteDirty(false);
     toast('บันทึกการตั้งค่าหอศิลป์แล้ว (หน้าแรกอัปเดตภายใน 1 นาที)', 'ok');
   } catch (err) { $('site-err').textContent = err.message; }
 });
