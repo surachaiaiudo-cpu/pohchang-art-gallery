@@ -33,13 +33,13 @@ function stats() {
   const live = S.artists.filter((a) => !a.withdrawn);
   const sel = live.filter((a) => a.roster === 'selected');
   const split = passSplit(sel, (S.ex?.categories || []).filter((c) => c.faculty).map((c) => c.name));
-  const box = (n, t) => `<div class="stat"><b>${n}</b><span>${esc(t)}</span></div>`;
+  // One row of six (owner 2026-12-22); "ผ่าน" carries its foreign / Thai / Poh-Chang faculty split underneath.
+  const box = (n, t, sub = '') => `<div class="stat"><b>${n}</b><span>${esc(t)}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
   $('stats').innerHTML = [
-    box(S.artists.length, 'ศิลปินทั้งหมดในรายชื่อ'),
+    box(S.artists.length, 'ศิลปินทั้งหมด'),
     box(live.filter((a) => !a.roster).length, 'ยังไม่พิจารณา'),
-    box(sel.length, 'ผ่าน (ไม่นับผู้ถอนตัว)'),
+    box(sel.length, 'ผ่าน (ไม่นับผู้ถอนตัว)', `ต่างประเทศ ${split.foreign} · ไทย ${split.thai} · อาจารย์เพาะช่าง ${split.faculty}`),
     box(live.filter((a) => a.roster === 'not_selected').length, 'ไม่ผ่าน'),
-    box(`${split.foreign} / ${split.thai} / ${split.faculty}`, 'ผ่าน: ต่างประเทศ / ไทย / อาจารย์เพาะช่าง'),
     box(S.artists.filter((a) => a.artist_no).length, 'มีเลขที่แล้ว'),
     box(S.artists.filter((a) => a.withdrawn).length, 'ถอนตัว')
   ].join('');
@@ -108,9 +108,9 @@ function rows() {
       <td><input type="checkbox" data-sel aria-label="เลือก ${esc(a.name_th)}"${S.sel.has(a.id) ? ' checked' : ''}></td>
       <td class="ro-no"><input type="text" inputmode="numeric" maxlength="3" data-f="artist_no" value="${esc(formatNo(a.artist_no))}" aria-label="เลขที่ศิลปิน ${esc(a.name_th)}" placeholder="—"></td>
       <td class="ro-name"><button type="button" class="ro-open" data-open-artist="${a.id}" title="ดูรายละเอียด แก้ข้อมูล เพิ่มรูปและผลงาน">${esc(fullName(a))}</button><span class="small muted">${flagImg(a.nationality, {}, esc)}${esc(countryName(a.nationality, 'th') || 'ไม่ระบุประเทศ')}${a.affiliation ? ` · ${esc(a.affiliation)}` : ''}</span></td>
-      <td><select data-f="channel" aria-label="ช่องทาง">${opts(CHANNELS, a.channel)}</select></td>
-      <td class="ro-pass"><label class="check"><input type="checkbox" data-pass="selected" aria-label="ผ่าน ${esc(a.name_th)}"${a.roster === 'selected' ? ' checked' : ''}> ผ่าน</label>
-        <label class="check"><input type="checkbox" data-pass="not_selected" aria-label="ไม่ผ่าน ${esc(a.name_th)}"${a.roster === 'not_selected' ? ' checked' : ''}> ไม่ผ่าน</label></td>
+      <td class="ro-chan"><select data-f="channel" aria-label="ช่องทาง">${opts(CHANNELS, a.channel)}</select></td>
+      <td class="ro-pass"><div class="seg3" role="radiogroup" aria-label="ผลการคัดเลือก ${esc(a.name_th)}">${[['', 'ยังไม่พิจารณา'], ['selected', 'ผ่าน'], ['not_selected', 'ไม่ผ่าน']]
+        .map(([v, t]) => `<label class="seg3-${v || 'none'}"><input type="radio" name="pass-${a.id}" data-pass="${v || 'none'}"${(a.roster || '') === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></td>
       <td class="ro-coord">${coordCell(a)}</td>
       <td class="small ro-cat">${catCell(a)}</td>
       <td class="ro-works">${works}</td>
@@ -298,9 +298,9 @@ function wire() {
       $('sel-count').textContent = S.sel.size ? `(เลือก ${S.sel.size})` : '';
       return;
     }
-    // Pass / not pass ticks (owner, 2026-11-19): one at a time; neither ticked = not considered yet.
+    // Selection result (owner 2026-12-22): one choice of three, ยังไม่พิจารณา / ผ่าน / ไม่ผ่าน.
     if (e.target.dataset.pass) {
-      saveField(a, 'roster', { value: e.target.checked ? e.target.dataset.pass : '' });
+      saveField(a, 'roster', { value: e.target.dataset.pass === 'none' ? '' : e.target.dataset.pass });
       return;
     }
     if (e.target.dataset.f) saveField(a, e.target.dataset.f, e.target);
@@ -352,7 +352,9 @@ function wire() {
     } catch (err) { toast(err.message, 'error'); }
   });
   $('clear-numbers').addEventListener('click', async () => {
-    if (!confirm('ล้างเลขที่ศิลปินทั้งหมดของนิทรรศการนี้? (ใช้ก่อนพิมพ์เอกสารเท่านั้น)')) return;
+    const numbered = S.artists.filter((x) => x.artist_no).length;
+    if (!numbered) { toast('ยังไม่มีศิลปินที่มีเลขที่'); return; }
+    if (!confirm(`ล้างเลขที่ของศิลปิน ${numbered} ท่านในนิทรรศการนี้?\nเลขที่ทั้งหมดจะหายไป และต้องรันเลขที่ใหม่ (ใช้ก่อนพิมพ์เอกสารเท่านั้น)`)) return;
     try { const r = await api(`${M}/roster`, { method: 'POST', body: { action: 'clear_numbers' } }); toast(`ล้างแล้ว ${r.cleared} ท่าน`); await load(); } catch (err) { toast(err.message, 'error'); }
   });
 
@@ -500,7 +502,18 @@ function wireImport() {
     $('back').href = `/manage/${encodeURIComponent(S.ex.slug)}`;
     $('coord-link').href = `/coord/${encodeURIComponent(S.ex.slug)}`;
     $('selrep-link').href = `/manage/${encodeURIComponent(S.ex.slug)}/selection-report`;
-    $('clear-numbers').hidden = S.me.user.role !== 'admin';
+    $('more-tools').hidden = S.me.user.role !== 'admin';
+    $('jump-more').hidden = S.me.user.role !== 'admin';
+    // Jump menu: scroll without changing the address; a closed part (details) opens.
+    document.querySelector('.jump').addEventListener('click', (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      e.preventDefault();
+      const target = $(link.getAttribute('href').slice(1));
+      if (!target || target.hidden) { toast('ส่วนนี้ไม่มีในนิทรรศการนี้'); return; }
+      if (target.tagName === 'DETAILS') target.open = true;
+      target.scrollIntoView({ block: 'start' });
+    });
     wire();
     wireImport();
     initArtistPanel({ M, ex: S.ex, onChange: load });

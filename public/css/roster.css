@@ -11,7 +11,9 @@ tr.ro-out td { background: #f6f3ee; color: var(--muted); }
 tr.ro-out .ro-name b { text-decoration: line-through; }
 .ro-works .tag { margin: 1px 2px 1px 0; }
 .tag-sel { background: #f1ecfb; border-color: #cfc2ee; color: #4a2f8c; }
-.ro-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-bottom: 16px; }
+.ro-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-bottom: 12px; }
+@media (min-width: 900px) { .ro-stats { grid-template-columns: 1fr 1fr 2.2fr 1fr 1fr 1fr; } }
+.ro-stats .stat small { display: block; font-size: .8rem; color: var(--muted); margin-top: 2px; }
 .ro-warn { background: #fffbe8; border-color: #ecd98d; }
 .ro-actions .btn { white-space: nowrap; }
 .im-ok { color: var(--ok); font-weight: 600; white-space: nowrap; }
@@ -22,7 +24,17 @@ tr.im-skip td { background: #f6f3ee; color: var(--muted); }
 #import-box:has(#im-file:focus-visible) label.btn { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ro-name > span { display: block; }
 .ro-pass { white-space: nowrap; }
-.ro-pass .check { display: inline-flex; min-height: 34px; margin-right: 10px; }
+/* Selection result: three joined buttons (owner 2026-12-22) */
+.seg3 { display: inline-flex; border: 1px solid #cfcbc1; border-radius: 6px; overflow: hidden; }
+.seg3 label { position: relative; cursor: pointer; }
+.seg3 input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg3 span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 9px; font-size: .85rem; border-left: 1px solid #e1ded6; background: #fff; }
+.seg3 label:first-child span { border-left: 0; }
+.seg3 input:focus-visible + span { outline: 3px solid #2f6fdb; outline-offset: -3px; }
+.seg3 input:checked + span { font-weight: 600; }
+.seg3-none input:checked + span { background: #4b4a45; color: #fff; }
+.seg3-selected input:checked + span { background: var(--ok); color: #fff; }
+.seg3-not_selected input:checked + span { background: var(--bad); color: #fff; }
 /* /coord/<slug> - coordinators (owner, 2026-11-19) */
 .co-news { background: #eef7ee; border-color: #b9dbb9; }
 .co-state { white-space: nowrap; font-weight: 600; }
@@ -65,3 +77,21 @@ tr.im-skip td { background: #f6f3ee; color: var(--muted); }
 .ap-drop { border: 2px dashed var(--line); border-radius: 10px; min-height: 120px; display: grid; place-items: center; cursor: pointer; text-align: center; padding: 10px; background: #faf9f6; }
 .ap-drop.has-image { gap: 6px; }
 .ap-drop img { max-height: 220px; max-width: 100%; border-radius: 6px; }
+
+/* The roster table scrolls with the page (owner 2026-12-22): header row stays at the top of the screen; on narrow
+   screens the table scrolls sideways with the artist name pinned at the left. */
+.page:has(#ro-panel) { max-width: 1480px; }
+#ro-panel.table-wrap { max-height: none; overflow: visible; }
+#ro-panel .ro-table th { top: 0; z-index: 3; }
+.ro-table .ro-chan select { max-width: 10.5em; }
+.ro-table .ro-cat select { max-width: 9.5em; }
+.ro-table .ro-note input { width: 8em; }
+@media (max-width: 1180px) {
+  #ro-panel.table-wrap { overflow-x: auto; }
+  #ro-panel .ro-name { position: sticky; left: 0; z-index: 2; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+  #ro-panel tr.ro-out .ro-name { background: #f6f3ee; }
+}
+.ro-hint { margin: 8px 0 0; }
+.ro-hint summary { cursor: pointer; }
+.ro-hint .linkish { font-size: inherit; }
+#accept-card, #coord-sum, #stage-card, #import-box, #add-box, #more-tools, #sec-table { scroll-margin-top: 12px; }
