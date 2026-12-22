@@ -8,7 +8,7 @@ import { hoverPreview } from './hover-preview.js';
 const slug = slugFromPath(1);
 const M = `/api/manage/${encodeURIComponent(slug)}`;
 const $ = (id) => document.getElementById(id);
-const S = { ex: null, counts: {}, works: [], status: 'submitted', q: '', cat: '', tech: '', sort: 'order', selected: new Set(), reviewers: [], shownWorks: 0, headingFonts: [] };
+const S = { ex: null, counts: {}, works: [], status: 'submitted', q: '', cat: '', tech: '', sort: 'order', selected: new Set(), page: 0, reviewers: [], shownWorks: 0, headingFonts: [] };
 
 const RESULT_TH = { pending: 'รอผล', endorsed: 'ได้ badge', not_endorsed: 'ไม่ได้ badge', needs_curator: 'ให้ภัณฑารักษ์ตัดสิน' };
 const DECISION = { approve: '✓', reject: '✕', abstain: '–' };
@@ -152,11 +152,37 @@ function visibleWorks() {
     (!q || [w.title_th, w.title_en, w.artist_name_th, w.artist_email].some((t) => (t || '').toLowerCase().includes(q)))));
 }
 
+// Works are shown a page at a time (owner 2026-12-22: 300+ works on one page was too long, and "select all"
+// picked them all at once). "Select all" now means this page; a selection stays when moving between pages.
+const PAGE = 48;
+function pageOf(list) {
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  S.page = Math.min(Math.max(0, S.page), pages - 1);
+  return { pages, items: list.slice(S.page * PAGE, S.page * PAGE + PAGE) };
+}
+function pagerHtml(total, pages) {
+  if (pages < 2) return '';
+  const from = S.page * PAGE + 1, to = Math.min(total, (S.page + 1) * PAGE);
+  const nums = [];
+  for (let i = 0; i < pages; i++) {
+    if (i === 0 || i === pages - 1 || Math.abs(i - S.page) <= 2) nums.push(i);
+    else if (nums[nums.length - 1] !== '…') nums.push('…');
+  }
+  return `<nav class="pager" aria-label="หน้าผลงาน">
+    <button class="btn btn-ghost btn-sm" type="button" data-page="${S.page - 1}" ${S.page === 0 ? 'disabled' : ''}>← ก่อนหน้า</button>
+    ${nums.map((n) => (n === '…' ? '<span class="muted">…</span>' : `<button class="btn btn-ghost btn-sm" type="button" data-page="${n}" ${n === S.page ? 'aria-current="true"' : ''}>${n + 1}</button>`)).join('')}
+    <button class="btn btn-ghost btn-sm" type="button" data-page="${S.page + 1}" ${S.page >= pages - 1 ? 'disabled' : ''}>ถัดไป →</button>
+    <span class="small muted">แสดง ${from}–${to} จาก ${total}</span>
+  </nav>`;
+}
+
 function renderWorks() {
-  const list = visibleWorks();
-  S.selected = new Set([...S.selected].filter((id) => list.some((w) => w.id === id)));
-  $('sel-count').textContent = S.selected.size ? `(เลือก ${S.selected.size})` : '';
-  $('sel-all').checked = list.length > 0 && S.selected.size === list.length;
+  const all = visibleWorks();
+  S.selected = new Set([...S.selected].filter((id) => all.some((w) => w.id === id)));
+  const { pages, items: list } = pageOf(all);
+  $('sel-count').textContent = S.selected.size ? `(เลือกแล้ว ${S.selected.size} จาก ${all.length})` : `(${all.length} ผลงาน)`;
+  $('sel-all').checked = list.length > 0 && list.every((w) => S.selected.has(w.id));
+  $('w-pager').innerHTML = pagerHtml(all.length, pages);
   $('w-grid').innerHTML = list.map((w) => `
     <article class="wcard ${S.selected.has(w.id) ? 'selected' : ''}">
       <button class="thumb" data-open="${w.id}" aria-label="เปิดรายละเอียด ${esc(w.title_th)}"><img src="${esc(img(w.image_url, 400))}" alt="" loading="lazy"></button>
@@ -413,8 +439,24 @@ function downloadCsv() {
 }
 
 // ------------------------------------------------------------------ settings
+// Unsaved changes in the settings form (owner 2026-12-22): a bar at the bottom says so, leaving the page asks first,
+// and refreshing the page parts (cover, storage, switching tabs) no longer overwrites what was typed.
+let dirty = false;
+function setDirty(v) {
+  dirty = v;
+  $('set-dirty').hidden = !v;
+  $('set-savebar').classList.toggle('is-dirty', v);
+}
+function fillCover() {
+  const ex = S.ex;
+  $('hero-img').hidden = !ex.hero_url;
+  $('hero-remove').hidden = !ex.hero_url;
+  if (ex.hero_url) $('hero-img').src = img(ex.hero_url, 400);
+}
+
 function fillSettings() {
   const ex = S.ex;
+  if (dirty) { fillCover(); return; }
   for (const k of ['title_th', 'title_en', 'title_zh', 'subtitle_th', 'subtitle_en', 'subtitle_zh', 'venue', 'statement_th', 'statement_en', 'statement_zh']) $(`s-${k}`).value = ex[k] || '';
   // Staff may choose ร่าง / เปิด / ซ่อน; ปิด (archived) is set by an admin, so it is listed for admins or when already set.
   const canArchive = S.me && S.me.role === 'admin';
@@ -450,9 +492,7 @@ function fillSettings() {
   if (o.accent) $('s-accent-pick').value = o.accent;
   renderPresets(ex.theme_preset);
   $('s-card').innerHTML = cardOptions(ex.card_style || '', ex.theme_preset);
-  $('hero-img').hidden = !ex.hero_url;
-  $('hero-remove').hidden = !ex.hero_url;
-  if (ex.hero_url) $('hero-img').src = img(ex.hero_url, 400);
+  fillCover();
   $('cl-cloud').value = ex.cloudinary_cloud_name || 'uukpgvmz';
   $('cl-preset').value = ex.cloudinary_upload_preset || '20workshop';
   $('cl-key').value = ex.cloudinary_api_key || '';
@@ -513,6 +553,7 @@ async function saveSettings(e) {
       }
     });
     toast('บันทึกการตั้งค่าแล้ว', 'ok');
+    setDirty(false);
     await loadOverview();
     fillSettings();
   } catch (err) { $('set-err').textContent = err.message; }
@@ -535,6 +576,7 @@ document.addEventListener('click', async (e) => {
   const filt = t.closest('#w-filter [data-status]');
   if (filt) {
     S.status = filt.dataset.status;
+    S.page = 0;
     document.querySelectorAll('#w-filter [data-status]').forEach((b) => b.setAttribute('aria-pressed', String(b === filt)));
     document.querySelectorAll('#w-filter [data-status]').forEach((b) => b.classList.toggle('btn-ghost', b !== filt));
     renderWorks();
@@ -565,7 +607,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   if (t.closest('#tech-notice-show')) {
-    S.tech = UNCONFIRMED; S.status = 'all';
+    S.tech = UNCONFIRMED; S.status = 'all'; S.page = 0;
     document.querySelectorAll('#w-filter [data-status]').forEach((b) => { const on = b.dataset.status === 'all'; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('btn-ghost', !on); });
     $('w-tech').value = UNCONFIRMED;
     renderWorks();
@@ -602,22 +644,42 @@ document.addEventListener('change', (e) => {
   }
 });
 $('sel-all').addEventListener('change', (e) => {
-  S.selected = e.target.checked ? new Set(visibleWorks().map((w) => w.id)) : new Set();
+  const onPage = pageOf(visibleWorks()).items;
+  for (const w of onPage) { if (e.target.checked) S.selected.add(w.id); else S.selected.delete(w.id); }
   renderWorks();
 });
-$('w-cat').addEventListener('change', (e) => { S.cat = e.target.value; renderWorks(); });
-$('w-tech').addEventListener('change', (e) => { S.tech = e.target.value; renderWorks(); });
-$('w-q').addEventListener('input', (e) => { S.q = e.target.value; renderWorks(); });
+$('w-cat').addEventListener('change', (e) => { S.cat = e.target.value; S.page = 0; renderWorks(); });
+$('w-tech').addEventListener('change', (e) => { S.tech = e.target.value; S.page = 0; renderWorks(); });
+$('w-q').addEventListener('input', (e) => { S.q = e.target.value; S.page = 0; renderWorks(); });
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-page]');
+  if (!b || b.disabled) return;
+  S.page = Number(b.dataset.page);
+  renderWorks();
+  $('w-filter').closest('.card').scrollIntoView({ block: 'start' });
+});
 try { S.sort = localStorage.getItem(SORT_KEY) || 'order'; } catch { S.sort = 'order'; }
 if (![...$('w-sort').options].some((o) => o.value === S.sort)) S.sort = 'order';
 $('w-sort').value = S.sort;
 $('w-sort').addEventListener('change', (e) => {
   S.sort = e.target.value;
+  S.page = 0;
   try { localStorage.setItem(SORT_KEY, S.sort); } catch { /* ignore */ }
   renderWorks();
 });
 $('res-csv').addEventListener('click', downloadCsv);
 $('set-form').addEventListener('submit', saveSettings);
+$('set-form').addEventListener('input', () => setDirty(true));
+$('set-form').addEventListener('change', () => setDirty(true));
+$('set-form').addEventListener('click', (e) => { if (e.target.closest('[data-preset], #s-accent-clear')) setDirty(true); });
+$('set-undo').addEventListener('click', () => { setDirty(false); fillSettings(); });
+document.querySelector('.jump').addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  e.preventDefault(); // the address keeps #settings, so a reload stays on this tab
+  $(a.getAttribute('href').slice(1)).scrollIntoView({ block: 'start' });
+});
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 $('s-accent-pick').addEventListener('input', (e) => { $('s-accent').value = e.target.value; });
 $('s-accent-clear').addEventListener('click', () => { $('s-accent').value = ''; });
 $('rv-settings').addEventListener('submit', async (e) => {
