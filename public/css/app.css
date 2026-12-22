@@ -191,3 +191,31 @@ img.flag { display: inline-block; width: 1.34em; height: 1em; max-width: none; o
 .grid-top { align-items: start; }
 .field.is-off label, .field.is-off select { opacity: 0.55; }
 select:disabled { background: #f1efea; cursor: not-allowed; }
+
+/* Checklist for exhibitions opened through the wizard (owner 2026-12-22) */
+.checklist summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.cl-progress { background: #fff6e0; border: 1px solid #f0d79a; color: #6b4a00; border-radius: 999px; padding: 1px 10px; font-weight: 600; font-size: .9rem; }
+.cl-progress.all-done { background: #e6f4ea; border-color: #b3dbbf; color: #17572f; }
+.checklist h3 { margin: 16px 0 6px; font-size: 1rem; }
+.checklist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.checklist li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 6px 8px; border-radius: 6px; }
+.checklist li:hover { background: #faf9f6; }
+.checklist li > a { margin-left: auto; }
+.checklist li .warn-text { flex-basis: 100%; padding-left: 28px; }
+.checklist li.done > span:not(.cl-mark), .checklist li.done label { color: var(--muted); }
+.checklist .check { min-height: 32px; }
+.cl-mark { width: 18px; text-align: center; font-weight: 700; color: var(--muted); }
+.checklist li.done .cl-mark { color: var(--ok); }
+.checklist li.warn { background: #fffbe8; }
+
+/* New-exhibition wizard (owner 2026-12-22) */
+.wz-types { border: 0; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.wz-types legend { margin-bottom: 8px; }
+.wz-type { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--surface); cursor: pointer; }
+.wz-type input { margin-top: 5px; width: 18px; height: 18px; }
+.wz-type:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.wz-step { margin: 22px 0 4px; font-size: 1.1rem; }
+#wz h3 { margin: 18px 0 8px; font-size: 1rem; }
+.wz-yes { align-items: flex-start; margin: 6px 0; }
+.wz-yes input { margin-top: 4px; }
+.wz-sub { margin-left: 26px; }

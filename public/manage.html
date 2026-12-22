@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>จัดการนิทรรศการ</title>
-  <link rel="stylesheet" href="/css/app.css?v=6">
-  <script type="module" src="/js/manage.js?v=10"></script>
+  <link rel="stylesheet" href="/css/app.css?v=8">
+  <script type="module" src="/js/manage.js?v=11"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -16,6 +16,12 @@
       <div class="row"><a class="btn btn-ghost" id="roster-link">รายชื่อศิลปิน / เลขที่</a><a class="btn btn-ghost" id="report-link">รายงานสำหรับผู้ทรงฯ (PDF)</a><a class="btn btn-ghost" id="selrep-link">รายงานผล ผ่าน / ไม่ผ่าน</a><a class="btn btn-ghost" id="captions-link">พิมพ์ป้าย caption</a><a class="btn btn-ghost" id="view-public" target="_blank" rel="noopener">ดูหน้านิทรรศการ</a></div>
     </div>
     <div class="stats" id="stats"></div>
+    <!-- Checklist for exhibitions opened through the wizard (owner 2026-12-22). -->
+    <details class="card checklist" id="checklist" hidden>
+      <summary><b>เช็กลิสต์เปิดนิทรรศการ</b> <span class="cl-progress" id="cl-progress"></span> <span class="small muted" id="cl-type"></span></summary>
+      <div id="cl-body"></div>
+      <p class="small muted" style="margin:10px 0 0">ข้อที่มี ✓ อัตโนมัติ ระบบตรวจจากข้อมูลจริง · ข้อที่มีช่องติ๊ก ให้ติ๊กเองเมื่อทำแล้ว</p>
+    </details>
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" data-tab="works" aria-controls="p-works" id="t-works">คัดกรองผลงาน</button>
       <button role="tab" data-tab="panel" aria-controls="p-panel" id="t-panel">ผู้ทรงคุณวุฒิ</button>

@@ -4,6 +4,7 @@ import { PRESETS, cardOptions } from './presets.js';
 import { checkImageFile, uploadImage, fitForUpload } from './upload.js';
 import { countryOptions, isCountryCode, countryName, flagImg } from './countries.js';
 import { hoverPreview } from './hover-preview.js';
+import { checklist, SETUP_TYPES, SPACE_KINDS } from './setup-checklist.js';
 
 const slug = slugFromPath(1);
 const M = `/api/manage/${encodeURIComponent(slug)}`;
@@ -79,6 +80,8 @@ async function loadOverview() {
   S.ex = d.exhibition;
   S.counts = d.counts;
   S.headingFonts = d.headingFonts;
+  S.reviewerCount = d.reviewers;
+  if (S.checklistShown !== undefined) renderChecklist().catch(() => {});
   document.title = `จัดการ: ${S.ex.title_th}`;
   $('ex-title').textContent = S.ex.title_th;
   $('ex-sub').textContent = [`/e/${S.ex.slug}`, STATUS_TH[S.ex.status], roleText(S.ex), submissionText(S.ex).slice(2)].filter(Boolean).join(' · ');
@@ -747,6 +750,49 @@ $('hero-remove').addEventListener('click', async () => {
   fillSettings();
 });
 
+// ------------------------------------------------------------------ checklist (owner 2026-12-22)
+// Only for exhibitions opened through the wizard. Ticks itself from the real data; three items are ticked by hand.
+async function renderChecklist() {
+  if (!S.ex || !S.ex.setup) { $('checklist').hidden = true; return; }
+  let roster = null;
+  if (S.ex.setup.type === 'workshop') {
+    try { const r = await api(`${M}/roster`); roster = { artists: r.artists || [], accept: r.accept }; } catch { roster = { artists: [], accept: null }; }
+  }
+  const items = checklist(S.ex, { counts: S.counts, reviewers: S.reviewerCount, roster });
+  const ok = items.filter((i) => i.done).length;
+  $('checklist').hidden = false;
+  if (!S.checklistShown) { $('checklist').open = ok < items.length; S.checklistShown = true; }
+  $('cl-progress').textContent = `${ok}/${items.length}`;
+  $('cl-progress').classList.toggle('all-done', ok === items.length);
+  $('cl-type').textContent = SETUP_TYPES[S.ex.setup.type] || '';
+  const r = S.ex.setup.requester;
+  const who = r ? `<p class="small cl-who"><b>ผู้ขอใช้พื้นที่:</b> ${esc([r.name, r.org].filter(Boolean).join(' · '))} · ${esc(SPACE_KINDS[r.kind] || '')}${r.email ? ` · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}${r.phone ? ` · ${esc(r.phone)}` : ''}</p>` : '';
+  const groups = [...new Set(items.map((i) => i.group))];
+  $('cl-body').innerHTML = who + groups.map((g) => `<h3>${esc(g)}</h3><ul>${items.filter((i) => i.group === g).map((i) => `
+    <li class="${i.done ? 'done' : ''}${i.warn ? ' warn' : ''}">
+      ${i.manual
+        ? `<label class="check"><input type="checkbox" data-cl="${esc(i.key)}"${i.done ? ' checked' : ''}> ${esc(i.label)}</label>`
+        : `<span class="cl-mark" aria-hidden="true">${i.done ? '✓' : '○'}</span><span>${esc(i.label)}<span class="sr-only">${i.done ? ' (ทำแล้ว)' : ' (ยังไม่ทำ)'}</span></span>`}
+      ${i.link ? `<a class="small" href="${esc(i.link)}">${i.done ? 'ดู' : 'ไปทำ'} →</a>` : ''}
+      ${i.warn ? `<div class="small warn-text">⚠ ${esc(i.warn)}</div>` : ''}
+    </li>`).join('')}</ul>`).join('');
+}
+document.addEventListener('change', async (e) => {
+  const box = e.target.closest('[data-cl]');
+  if (!box) return;
+  const setup = { ...S.ex.setup, done: { ...(S.ex.setup.done || {}), [box.dataset.cl]: box.checked } };
+  try { await api(M, { method: 'PUT', body: { setup } }); S.ex.setup = setup; renderChecklist(); }
+  catch (err) { box.checked = !box.checked; toast(err.message, 'error'); }
+});
+// Checklist links: #settings:set-cover = the settings tab, then that part of it.
+function followHash() {
+  const [tab, part] = location.hash.slice(1).split(':');
+  const btn = document.querySelector(`#tabs [data-tab="${tab}"]`);
+  if (btn && btn.getAttribute('aria-selected') !== 'true') btn.click();
+  if (part && $(part)) setTimeout(() => $(part).scrollIntoView({ block: 'start' }), 50);
+}
+window.addEventListener('hashchange', followHash);
+
 async function main() {
   const me = await requireLogin();
   S.me = (me && me.user) || null;
@@ -758,7 +804,11 @@ async function main() {
     document.querySelector('.tabs').hidden = true;
     return;
   }
+  const startHash = location.hash;
+  if (startHash.includes(':')) history.replaceState(null, '', startHash.split(':')[0]);
   tabs($('tabs'), onTab);
+  if (startHash.includes(':')) { history.replaceState(null, '', startHash); followHash(); }
+  renderChecklist().catch(() => {});
   // ?work=<id> (from the artist panel on the roster page, owner 2026-12-05) opens that work's editor.
   const wanted = Number(new URLSearchParams(location.search).get('work'));
   if (wanted) {

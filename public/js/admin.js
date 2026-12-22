@@ -1,6 +1,7 @@
 import { api, esc, bytes, thDate, toast } from './core.js';
 import { requireLogin, tabs, copyText, STATUS_TH, STATUS_HINT, submissionText, roleText } from './backoffice.js';
 import { PRESETS, presetName, cardOptions } from './presets.js';
+import { openWizard } from './wizard.js';
 
 const $ = (id) => document.getElementById(id);
 let exhibitions = [];
@@ -217,6 +218,11 @@ async function load() {
   $('nu-ex').innerHTML = exCheckboxes('nu-ex');
 }
 
+// New exhibition: the wizard (owner 2026-12-22). "ย้ายงานจากระบบเดิม" in it opens the import form below.
+$('open-wizard').addEventListener('click', () => openWizard({
+  openDrawer, closeDrawer,
+  showImport: () => { $('imp-card').hidden = false; $('imp-card').scrollIntoView({ block: 'nearest' }); $('imp-src').focus({ preventScroll: true }); }
+}));
 // The two occasional forms open from buttons above the list.
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-show]');
