@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>จัดการนิทรรศการ</title>
-  <link rel="stylesheet" href="/css/app.css?v=5">
-  <script type="module" src="/js/manage.js?v=9"></script>
+  <link rel="stylesheet" href="/css/app.css?v=6">
+  <script type="module" src="/js/manage.js?v=10"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -48,7 +48,7 @@
         <button class="btn btn-ghost btn-sm" type="button" id="tech-notice-show">ดูผลงานที่ยังไม่ยืนยัน</button>
       </div>
       <div class="card row" id="bulk" style="justify-content:space-between">
-        <label class="check"><input type="checkbox" id="sel-all"> เลือกทั้งหมดที่แสดง <span class="muted" id="sel-count"></span></label>
+        <label class="check"><input type="checkbox" id="sel-all"> เลือกทั้งหมดในหน้านี้ <span class="muted" id="sel-count"></span></label>
         <div class="row">
           <button class="btn btn-sm" data-bulk="shown">ผ่านคัดกรอง → จัดแสดง</button>
           <button class="btn btn-danger btn-sm" data-bulk="rejected">ไม่ผ่าน</button>
@@ -57,6 +57,7 @@
         </div>
       </div>
       <div class="works-grid" id="w-grid"></div>
+      <div id="w-pager"></div>
     </section>
 
     <!-- Phase 2: expert panel -->
@@ -104,8 +105,12 @@
     </section>
 
     <section id="p-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
+      <!-- Owner 2026-12-22: jump to each part of this long page. -->
+      <nav class="jump" aria-label="ไปยังหมวด">
+        <a href="#set-info">ข้อมูลนิทรรศการ</a><a href="#set-call">การรับผลงาน</a><a href="#set-look">หน้าตานิทรรศการ</a><a href="#set-cover">ภาพปก</a><a href="#set-storage">ที่เก็บรูป</a>
+      </nav>
       <form id="set-form" novalidate>
-        <div class="card">
+        <div class="card" id="set-info">
           <h2>ข้อมูลนิทรรศการ</h2>
           <div class="field"><label for="s-kind">ประเภทงาน</label><select id="s-kind">
               <option value="exhibition">นิทรรศการ — หอศิลป์ให้ชมผลงาน</option>
@@ -136,7 +141,7 @@
           <div class="field"><label for="s-statement_zh">บทภัณฑารักษ์ (ภาษาจีน ไม่บังคับ)</label><textarea id="s-statement_zh" rows="4" lang="zh-Hans"></textarea>
             <span class="hint">หน้าเว็บมี 3 ภาษา (ไทย / English / 中文) ช่องภาษาที่เว้นว่างจะแสดงภาษาอังกฤษแทน ถ้าไม่มีจะแสดงภาษาไทย</span></div>
         </div>
-        <div class="card">
+        <div class="card" id="set-call">
           <h2>การรับผลงาน</h2>
           <div class="grid-3">
             <div class="field"><label for="s-opens">เปิดรับ</label><input id="s-opens" type="datetime-local"></div>
@@ -152,7 +157,7 @@
             <span class="hint">บรรทัดละ 1 เทคนิค ใส่ชื่อภาษาอังกฤษและจีนต่อท้ายด้วย | เช่น <code>สีน้ำมัน | Oil | 油画</code> ศิลปินเลือก 1 เทคนิคต่อผลงานตอนส่งงาน และพิมพ์รายละเอียดเพิ่มได้ เว้นว่างทั้งหมดถ้าไม่ต้องการให้เลือกเทคนิค การเปลี่ยนชื่อเทคนิคไม่เปลี่ยนค่าที่ผลงานเดิมเลือกไว้</span></div>
           <p class="small" id="sub-state"></p>
         </div>
-        <div class="card">
+        <div class="card" id="set-look">
           <h2>หน้าตานิทรรศการ</h2>
           <div class="field"><span class="label">ธีม</span><div class="preset-grid" id="presets"></div></div>
           <div class="field"><label for="s-card">สไตล์การ์ดหน้าแรก</label><select id="s-card"></select>
@@ -168,9 +173,14 @@
             <div class="row"><input id="s-accent-pick" type="color" aria-label="เลือกสี"><input id="s-accent" type="text" placeholder="#8b1b1b" style="width:140px">
             <button class="btn btn-ghost btn-sm" type="button" id="s-accent-clear">ใช้สีของธีม</button></div></div>
         </div>
-        <p><button class="btn" type="submit">บันทึกการตั้งค่า</button> <span class="error-text" id="set-err"></span></p>
+        <div class="savebar" id="set-savebar">
+          <button class="btn" type="submit">บันทึกการตั้งค่า</button>
+          <span class="small warn-text" id="set-dirty" hidden>มีการแก้ไขที่ยังไม่บันทึก · <button class="linklike" type="button" id="set-undo">ยกเลิกการแก้ไข</button></span>
+          <span class="small muted">ปุ่มนี้บันทึกสามหมวดด้านบน · ภาพปกและที่เก็บรูปบันทึกแยกในหมวดของตัวเอง</span>
+          <span class="error-text" id="set-err"></span>
+        </div>
       </form>
-      <div class="card">
+      <div class="card" id="set-cover">
         <h2>ภาพปก</h2>
         <p class="hint" style="margin-top:0">ใช้เป็นภาพหลักของงานนี้ในหน้าแรก (โปสเตอร์) และบนหน้านิทรรศการ งานประเภทเวิร์กช็อปควรมีภาพปก เพราะการ์ดในหมวด "เวิร์กช็อป / กิจกรรม" ไม่ดึงภาพผลงานมาแสดง</p>
         <div class="row"><img id="hero-img" alt="" style="max-height:140px;border-radius:6px" hidden>
@@ -178,7 +188,7 @@
           <button class="btn btn-danger btn-sm" id="hero-remove" type="button" hidden>ลบภาพปก</button></div>
         <div class="hint" id="hero-state"></div>
       </div>
-      <div class="card">
+      <div class="card" id="set-storage">
         <h2>ที่เก็บรูป (Cloudinary)</h2>
         <p class="small muted">ใช้ Cloud name (เช่น <code>uukpgvmz</code>) คู่กับ Upload preset แบบ Unsigned (เช่น <code>20workshop</code>) ได้ทันที หรือใส่ API Key + API Secret เพิ่มเติมหากต้องการดูเครดิตและลบไฟล์อัตโนมัติ</p>
         <div id="storage-meter"></div>

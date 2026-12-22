@@ -29,15 +29,25 @@ function tempPasswordHtml(user, pw) {
 // ---------------------------------------------------------------- exhibitions
 // Whether work is being accepted is decided by the submission dates (set in the exhibition's own
 // settings); the table only reports it, with the closing time while it is open.
+// One status per exhibition (owner 2026-12-22): where it shows, then the call for work only when it matters.
+// A warning when the "เปิดรับผลงาน" switch is on but works cannot be sent (no closing date, past the date, …).
 function submissionCell(e) {
   if (e.status !== 'open') return '';
   const s = e.submission || {};
-  const role = `<div class="small" style="margin-top:6px">${esc(roleText(e))}</div>`;
-  const until = s.open && e.submission_closes_at ? ` ถึง ${new Date(e.submission_closes_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' })}` : '';
-  return `${role}<div class="small ${s.open ? '' : 'muted'}" style="margin-top:4px;${s.open ? 'color:var(--ok)' : ''}">${esc(submissionText(e) + until)}</div>`;
+  const role = e.on_view ? 'จัดแสดง' : '';
+  let call = '';
+  if (s.open) {
+    const until = e.submission_closes_at ? ` ถึง ${new Date(e.submission_closes_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' })}` : '';
+    call = `<div class="small" style="margin-top:4px;color:var(--ok)">● กำลังรับผลงาน${esc(until)}</div>`;
+  } else if (e.accepting) {
+    call = `<div class="small warn-text" style="margin-top:4px">⚠ เปิดสวิตช์รับผลงานไว้ แต่ยังรับไม่ได้: ${esc(s.reason || '')}</div>`;
+  }
+  const shown = role || (!e.accepting ? 'ยังไม่จัดแสดง' : '');
+  return `${shown ? `<div class="small" style="margin-top:6px">${esc(shown)}</div>` : ''}${call}`;
 }
 
 function renderExRows() {
+  $('ex-count').textContent = `(${exhibitions.length})`;
   $('ex-rows').innerHTML = exhibitions.map((e) => `
     <tr>
       <td><a href="/manage/${encodeURIComponent(e.slug)}"><strong>${esc(e.title_th)}</strong></a><div class="small muted">/e/${esc(e.slug)} · ${esc(presetName(e.theme_preset))}</div></td>
@@ -206,6 +216,16 @@ async function load() {
   renderUserRows();
   $('nu-ex').innerHTML = exCheckboxes('nu-ex');
 }
+
+// The two occasional forms open from buttons above the list.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-show]');
+  if (!b) return;
+  const card = $(b.dataset.show);
+  card.hidden = !card.hidden;
+  b.setAttribute('aria-expanded', String(!card.hidden));
+  if (!card.hidden) { card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = card.querySelector('input'); if (f) f.focus({ preventScroll: true }); }
+});
 
 async function main() {
   const me = await requireLogin();

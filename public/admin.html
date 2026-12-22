@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>ผู้ดูแลหอศิลป์</title>
-  <link rel="stylesheet" href="/css/app.css?v=5">
-  <script type="module" src="/js/admin.js"></script>
+  <link rel="stylesheet" href="/css/app.css?v=6">
+  <script type="module" src="/js/admin.js?v=2"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -24,7 +24,15 @@
       </div>
 
       <section id="p-ex" role="tabpanel" aria-labelledby="t-ex">
-        <div class="card">
+        <!-- Owner 2026-12-22: the list comes first; the two forms open from buttons (used only now and then). -->
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">นิทรรศการทั้งหมด <span class="muted small" id="ex-count"></span></h2>
+          <div class="row">
+            <button class="btn" type="button" data-show="new-ex-card" aria-expanded="false" aria-controls="new-ex-card">＋ เปิดนิทรรศการใหม่</button>
+            <button class="btn btn-ghost" type="button" data-show="imp-card" aria-expanded="false" aria-controls="imp-card">นำเข้างานจากระบบเดิม</button>
+          </div>
+        </div>
+        <div class="card" id="new-ex-card" hidden>
           <h2>เปิดนิทรรศการใหม่</h2>
           <form id="new-ex" class="grid-3" novalidate>
             <div class="field"><label for="ne-title">ชื่อนิทรรศการ</label><input id="ne-title" type="text" required placeholder="เช่น เวิร์กช็อปเพาะช่าง ครั้งที่ 20"></div>
@@ -33,7 +41,7 @@
             <div><button class="btn" type="submit">สร้างนิทรรศการ</button> <span class="error-text" id="ne-err"></span></div>
           </form>
         </div>
-        <div class="card">
+        <div class="card" id="imp-card" hidden>
           <h2>นำเข้างานจากระบบเดิม</h2>
           <p class="small muted">ใส่ลิงก์ของงานในระบบเดิม เช่น <code>https://sirikit.pages.dev</code> ระบบจะดึงเฉพาะผลงานที่จัดแสดงอยู่
             มาสร้างเป็นนิทรรศการ<strong>ฉบับร่าง</strong> (คนทั่วไปยังไม่เห็น) รูปใช้ลิงก์ Cloudinary เดิม อีเมลศิลปินเก็บไว้ให้ผู้ดูแลเห็นเท่านั้น
@@ -45,7 +53,7 @@
           </form>
           <div id="imp-preview" hidden></div>
         </div>
-        <div class="table-wrap"><table>
+        <div class="table-wrap table-full"><table>
           <thead><tr><th>นิทรรศการ</th><th>สถานะ</th><th>ผลงาน (แสดง/ทั้งหมด)</th><th>ที่เก็บรูป</th><th>ผู้ดูแล</th><th></th></tr></thead>
           <tbody id="ex-rows"></tbody>
         </table></div>
