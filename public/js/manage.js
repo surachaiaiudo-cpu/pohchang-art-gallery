@@ -93,14 +93,20 @@ async function loadOverview() {
   // 2026-11-20); nothing is deleted, and they come back when the kind is set to workshop again.
   $('selrep-link').href = `/manage/${encodeURIComponent(S.ex.slug)}/selection-report`;
   $('roster-link').hidden = S.ex.kind !== 'workshop';
+  // No expert panel for this exhibition (owner 2026-12-22): no panel tab, stat or expert report.
+  const panel = S.ex.uses_panel !== 0;
+  $('t-panel').hidden = !panel;
+  $('t-results').hidden = !panel;
+  $('report-link').hidden = !panel;
+  if (!panel && ['#panel', '#results'].includes(location.hash)) $('t-works').click();
   $('selrep-link').hidden = S.ex.kind !== 'workshop';
   const quota = S.ex.storage_quota_bytes || 1;
   $('stats').innerHTML = `
     <div class="stat"><b>${d.counts.submitted}</b><span>รอคัดกรอง</span></div>
     <div class="stat"><b>${d.counts.shown}</b><span>จัดแสดง</span></div>
     <div class="stat"><b>${d.counts.rejected}</b><span>ไม่ผ่าน</span></div>
-    <div class="stat"><b>${d.counts.endorsed}</b><span>ได้ badge ผู้ทรงคุณวุฒิ</span></div>
-    <div class="stat"><b>${d.reviewers}/${S.ex.review_panel_size}</b><span>ผู้ทรงคุณวุฒิ${S.ex.review_is_open ? ' · เปิดพิจารณา' : ''}</span></div>
+    ${panel ? `<div class="stat"><b>${d.counts.endorsed}</b><span>ได้ badge ผู้ทรงคุณวุฒิ</span></div>
+    <div class="stat"><b>${d.reviewers}/${S.ex.review_panel_size}</b><span>ผู้ทรงคุณวุฒิ${S.ex.review_is_open ? ' · เปิดพิจารณา' : ''}</span></div>` : ''}
     <div class="stat"><b>${Math.round((S.ex.storage_bytes / quota) * 100)}%</b><span>พื้นที่รูป ${bytes(S.ex.storage_bytes)}</span></div>`;
 }
 
@@ -466,6 +472,7 @@ function fillSettings() {
   $('s-status').innerHTML = Object.keys(STATUS_TH).filter((k) => k !== 'archived' || canArchive || ex.status === 'archived')
     .map((k) => `<option value="${k}" ${k === ex.status ? 'selected' : ''}>${esc(`${STATUS_TH[k]} — ${STATUS_HINT[k]}`)}</option>`).join('');
   $('s-kind').value = ex.kind === 'workshop' ? 'workshop' : 'exhibition';
+  $('s-uses_panel').checked = ex.uses_panel !== 0;
   $('s-ws_from').value = ex.workshop_starts_on || '';
   $('s-ws_to').value = ex.workshop_ends_on || '';
   $('s-ws-dates').hidden = $('s-kind').value !== 'workshop';
@@ -547,7 +554,7 @@ async function saveSettings(e) {
         subtitle_th: v('s-subtitle_th'), subtitle_en: v('s-subtitle_en'), subtitle_zh: v('s-subtitle_zh'),
         venue: v('s-venue'), statement_th: v('s-statement_th'), statement_en: v('s-statement_en'), statement_zh: v('s-statement_zh'), status: v('s-status'), on_view: $('s-on_view').checked, accepting: $('s-accepting').checked,
         starts_on: v('s-starts_on'), ends_on: v('s-ends_on'),
-        kind: v('s-kind'), workshop_starts_on: v('s-ws_from'), workshop_ends_on: v('s-ws_to'),
+        kind: v('s-kind'), uses_panel: $('s-uses_panel').checked, workshop_starts_on: v('s-ws_from'), workshop_ends_on: v('s-ws_to'),
         submission_opens_at: fromLocalInput(v('s-opens')), submission_closes_at: fromLocalInput(v('s-closes')),
         max_works_per_artist: Number(v('s-max') || 3),
         categories: v('s-categories'), techniques: v('s-techniques'),

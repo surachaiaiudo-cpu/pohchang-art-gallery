@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>จัดการนิทรรศการ</title>
   <link rel="stylesheet" href="/css/app.css?v=8">
-  <script type="module" src="/js/manage.js?v=11"></script>
+  <script type="module" src="/js/manage.js?v=12"></script>
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -122,6 +122,7 @@
               <option value="exhibition">นิทรรศการ — หอศิลป์ให้ชมผลงาน</option>
               <option value="workshop">เวิร์กช็อป / กิจกรรม — คัดเลือกศิลปินเข้าร่วม แล้วจัดแสดงผลงานภายหลัง</option></select>
             <span class="hint">เวิร์กช็อปที่ยังไม่เปิด "จัดแสดง" จะขึ้นในหน้าแรกหมวด "เวิร์กช็อป / กิจกรรม" พร้อมภาพปกด้านล่าง (ไม่แสดงภาพผลงานรอบคัดเลือก) เมื่อเปิด "จัดแสดง" จะย้ายไปหมวด "กำลังจัดแสดง" และเมื่อสถานะเป็น "ปิด" จะอยู่ใน "นิทรรศการที่ผ่านมา" พร้อมป้าย "เวิร์กช็อป"</span></div>
+          <label class="check" style="margin:4px 0 12px"><input type="checkbox" id="s-uses_panel"> <span><b>ใช้ผู้ทรงคุณวุฒิพิจารณา</b> <span class="hint">ไม่ติ๊ก = นิทรรศการนี้ไม่ใช้ผู้ทรงฯ ระบบซ่อนแท็บ ตัวเลข และรายงานผู้ทรงฯ ของงานนี้</span></span></label>
           <div class="grid-2" id="s-ws-dates" hidden>
             <div class="field"><label for="s-ws_from">วันเริ่มเวิร์กช็อป</label><input id="s-ws_from" type="date"></div>
             <div class="field"><label for="s-ws_to">วันสิ้นสุดเวิร์กช็อป</label><input id="s-ws_to" type="date">

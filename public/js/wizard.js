@@ -123,7 +123,7 @@ export function openWizard({ openDrawer, closeDrawer, showImport }) {
       const M = `/api/manage/${encodeURIComponent(slug)}`;
       // Kind and checklist first, so the checklist is there even if a later setting is refused.
       await api(M, { method: 'PUT', body: { kind: type === 'workshop' ? 'workshop' : 'exhibition', setup: { type, answers, done: {}, requester } } });
-      const body = {};
+      const body = { uses_panel: answers.panel };
       if (val('wz-concept')) body.statement_th = val('wz-concept');
       if (val('wz-starts')) body.starts_on = val('wz-starts');
       if (val('wz-ends')) body.ends_on = val('wz-ends');
