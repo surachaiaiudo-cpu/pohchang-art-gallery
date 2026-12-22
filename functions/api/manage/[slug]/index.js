@@ -7,6 +7,7 @@ import * as v from '../../../_lib/validate.js';
 import { normalizeCategories, parseCategories } from '../../../_lib/categories.js';
 import { normalizeTechniques, parseTechniques } from '../../../_lib/techniques.js';
 import { STAGE_KEYS } from '../../../../public/js/roster-logic.js';
+import { cleanSetup, parseSetup } from '../../../../public/js/setup-checklist.js';
 
 function managerView(ex) {
   const { cloudinary_api_secret_enc, ...rest } = ex;
@@ -18,7 +19,8 @@ function managerView(ex) {
     has_storage: hasStorage(ex),
     has_private_key: !!cloudinary_api_secret_enc,
     submission: submissionWindow(ex),
-    review_is_open: reviewOpen(ex)
+    review_is_open: reviewOpen(ex),
+    setup: parseSetup(ex.setup)
   };
 }
 
@@ -76,6 +78,8 @@ export const onRequestPut = handle(async (context) => {
   if (b.accept_code !== undefined) set.accept_code = v.text(b.accept_code, { field: 'รหัสเข้าหน้าลงนาม', max: 40 });
   if (b.accept_closes_on !== undefined) set.accept_closes_on = v.dateOnly(b.accept_closes_on, { field: 'วันปิดรับการลงนามตอบรับ' });
   if (b.submit_stage !== undefined) set.submit_stage = v.oneOf(b.submit_stage, STAGE_KEYS, { field: 'ประเภทผลงานที่รับผ่านฟอร์ม' });
+  // Wizard answers + hand-ticked checklist items (owner 2026-12-22).
+  if (b.setup !== undefined) set.setup = cleanSetup(b.setup, bad);
   if (b.kind !== undefined) set.kind = v.oneOf(b.kind, KINDS, { field: 'ประเภทงาน' });
   if (b.workshop_starts_on !== undefined) set.workshop_starts_on = v.dateOnly(b.workshop_starts_on, { field: 'วันเริ่มเวิร์กช็อป' });
   if (b.workshop_ends_on !== undefined) set.workshop_ends_on = v.dateOnly(b.workshop_ends_on, { field: 'วันสิ้นสุดเวิร์กช็อป' });

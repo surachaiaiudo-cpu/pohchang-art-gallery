@@ -585,3 +585,11 @@ Sites: https://sirikit.pages.dev (100 works), https://18pohchangartworkshop.page
 https://artexhibition.pages.dev. Its own `AGENT_HANDOFF.md` has the rules (never re-create D1/Pages, never run
 `sync-all` on the full dataset). Artist emails are public in its API **by the organiser's decision**; the owner chose
 on 2026-10-20 to keep it that way.
+
+### New-exhibition wizard and checklist (owner, 2026-12-22; branch `setup-wizard`)
+"＋ เปิดนิทรรศการใหม่" in /admin opens a wizard (`public/js/wizard.js`): kind first (open call / showcase / workshop /
+import), then questions for that kind, then name, slug and theme. It creates the exhibition (draft) and saves the answers'
+settings (kind, dates, accepting, max works, submit_stage, review panel, accept_closes_on, `*` / `**` category lines).
+The answers go to `exhibitions.setup` (JSON, migration 0025_setup). The manage page then shows a checklist
+(`public/js/setup-checklist.js`, tests in tests/setup-checklist.test.js): items tick themselves from the data, and three are
+ticked by hand (`setup.done`). Links use `#settings:<part id>`. Owner: checklist only for exhibitions made through the wizard.
