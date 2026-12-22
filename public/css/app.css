@@ -58,7 +58,7 @@ h3 { font-size: 1.05rem; }
 .field { display: grid; gap: 4px; margin-bottom: 14px; }
 .field label, .field .label { font-weight: 600; font-size: 0.92rem; }
 .hint { font-size: 0.84rem; color: var(--muted); }
-input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="number"], input[type="search"],
+input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"],
 input[type="datetime-local"], input[type="date"], input[type="color"], select, textarea {
   font: inherit; color: var(--ink); background: #fff; border: 1px solid #cfcbc1; border-radius: 6px; padding: 8px 10px; min-height: 40px; width: 100%;
 }
@@ -185,3 +185,9 @@ img.flag { display: inline-block; width: 1.34em; height: 1em; max-width: none; o
 .savebar { position: sticky; bottom: 0; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin: 0 0 16px; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06); }
 .savebar.is-dirty { border-color: #e0c06a; background: #fffbe8; }
 .linklike { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+
+/* Gallery settings (owner 2026-12-22): fields in a row line up at the top instead of stretching; the tone is greyed
+   out where it does not apply. */
+.grid-top { align-items: start; }
+.field.is-off label, .field.is-off select { opacity: 0.55; }
+select:disabled { background: #f1efea; cursor: not-allowed; }
