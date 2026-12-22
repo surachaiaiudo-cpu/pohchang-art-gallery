@@ -8,10 +8,15 @@
 export const SETUP_TYPES = {
   open_call: 'นิทรรศการเปิดรับผลงาน',
   showcase: 'นิทรรศการเชิญ / จัดแสดงอย่างเดียว',
+  space: 'ขอใช้พื้นที่หอศิลป์ (ผู้จัดภายนอก / นักศึกษา)',
   workshop: 'เวิร์กช็อป / กิจกรรม'
 };
 const ANSWER_KEYS = ['panel', 'invited', 'faculty', 'sampleWorks', 'coordinators', 'acceptance'];
-export const MANUAL_KEYS = ['test_submit', 'check_page', 'captions'];
+export const MANUAL_KEYS = ['test_submit', 'check_page', 'captions', 'send_link'];
+// Space use (owner 2026-12-22): someone asks to show in the gallery; the admin opens the exhibition, and the artists or
+// students register and send their works themselves. Who asked is kept here (back office only, never public).
+export const SPACE_KINDS = { solo: 'นิทรรศการเดี่ยว', group: 'นิทรรศการกลุ่ม', student: 'ผลงานนักศึกษา', other: 'อื่น ๆ' };
+const REQUESTER_KEYS = ['name', 'org', 'email', 'phone'];
 
 export function parseSetup(text) {
   if (!text) return null;
@@ -29,7 +34,15 @@ export function cleanSetup(input, bad) {
   for (const k of ANSWER_KEYS) answers[k] = !!(input.answers && input.answers[k]);
   const done = {};
   for (const k of MANUAL_KEYS) if (input.done && input.done[k]) done[k] = true;
-  return JSON.stringify({ v: 1, type: input.type, answers, done });
+  const out = { v: 1, type: input.type, answers, done };
+  if (input.type === 'space') {
+    const r = input.requester && typeof input.requester === 'object' ? input.requester : {};
+    out.requester = {};
+    for (const k of REQUESTER_KEYS) out.requester[k] = String(r[k] || '').trim().slice(0, 200);
+    out.requester.kind = SPACE_KINDS[r.kind] ? r.kind : 'other';
+    if (!out.requester.name && !out.requester.org) throw bad('กรุณาใส่ชื่อผู้ขอใช้พื้นที่หรือหน่วยงาน');
+  }
+  return JSON.stringify(out);
 }
 
 // Category list text in the settings format (same as manage.js), so the wizard can add the special groups.
@@ -71,9 +84,14 @@ export function checklist(ex, data = {}) {
   if (a.invited) add(G1, 'invited', 'มีกลุ่มรับเชิญ (*) ในรายชื่อกลุ่มงาน', cats.some((c) => c.invited && !c.faculty), `${M}#settings:set-call`);
   if (a.faculty) add(G1, 'faculty', 'มีกลุ่มอาจารย์เพาะช่าง (**) ในรายชื่อกลุ่มงาน', cats.some((c) => c.faculty), `${M}#settings:set-call`);
 
+  if (setup.type === 'space') {
+    const GR = 'ผู้ขอใช้พื้นที่';
+    manual(GR, 'send_link', 'ส่งลิงก์ส่งผลงานให้ผู้ขอใช้พื้นที่ (ให้ศิลปิน / นักศึกษาลงทะเบียนเอง)', `/e/${slug}/submit`);
+  }
+
   const callOpen = !!(ex.submission && ex.submission.open);
   const closed = ex.submission_closes_at && Date.parse(ex.submission_closes_at) < now;
-  if (setup.type === 'open_call' || (setup.type === 'workshop' && a.sampleWorks)) {
+  if (setup.type === 'open_call' || setup.type === 'space' || (setup.type === 'workshop' && a.sampleWorks)) {
     const G2 = setup.type === 'workshop' ? 'รับผลงานตัวอย่าง (รอบคัดเลือก)' : 'รับผลงาน';
     add(G2, 'call_dates', 'ใส่วันเปิดและปิดรับผลงาน', ex.submission_opens_at && ex.submission_closes_at, `${M}#settings:set-call`);
     if (setup.type === 'workshop') add(G2, 'stage', 'ผลงานที่ส่งเข้ามาเป็น "รอบคัดเลือก" (ไม่เผยแพร่)', ex.submit_stage === 'selection', `${M}/roster#stage-card`);

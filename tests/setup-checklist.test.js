@@ -64,3 +64,13 @@ test('workshop: roster items, and a warning when signing closed with artists uns
 test('categoriesText keeps the * and ** marks', () => {
   assert.equal(categoriesText([{ name: 'ก', invited: true, faculty: true, en: 'A', subs: [] }, { name: 'ข', subs: ['x'] }]), '** ก | A\nข: x');
 });
+
+test('space use: requester kept (back office), needs a name or organisation, has the send-link item', () => {
+  const s = JSON.parse(cleanSetup({ type: 'space', answers: {}, requester: { name: 'สมศรี', email: 'a@b.c', kind: 'student', extra: 'x' } }, bad));
+  assert.deepEqual(s.requester, { name: 'สมศรี', org: '', email: 'a@b.c', phone: '', kind: 'student' });
+  assert.throws(() => cleanSetup({ type: 'space', requester: {} }, bad));
+  const items = checklist({ slug: 's', setup: s, categories: [], submission: {} }, { counts: {} });
+  const keys = items.map((i) => i.key);
+  assert.ok(keys.includes('send_link'));
+  assert.ok(keys.includes('call_dates'));
+});

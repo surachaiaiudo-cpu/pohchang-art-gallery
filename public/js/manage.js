@@ -4,7 +4,7 @@ import { PRESETS, cardOptions } from './presets.js';
 import { checkImageFile, uploadImage, fitForUpload } from './upload.js';
 import { countryOptions, isCountryCode, countryName, flagImg } from './countries.js';
 import { hoverPreview } from './hover-preview.js';
-import { checklist, SETUP_TYPES } from './setup-checklist.js';
+import { checklist, SETUP_TYPES, SPACE_KINDS } from './setup-checklist.js';
 
 const slug = slugFromPath(1);
 const M = `/api/manage/${encodeURIComponent(slug)}`;
@@ -765,8 +765,10 @@ async function renderChecklist() {
   $('cl-progress').textContent = `${ok}/${items.length}`;
   $('cl-progress').classList.toggle('all-done', ok === items.length);
   $('cl-type').textContent = SETUP_TYPES[S.ex.setup.type] || '';
+  const r = S.ex.setup.requester;
+  const who = r ? `<p class="small cl-who"><b>ผู้ขอใช้พื้นที่:</b> ${esc([r.name, r.org].filter(Boolean).join(' · '))} · ${esc(SPACE_KINDS[r.kind] || '')}${r.email ? ` · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}${r.phone ? ` · ${esc(r.phone)}` : ''}</p>` : '';
   const groups = [...new Set(items.map((i) => i.group))];
-  $('cl-body').innerHTML = groups.map((g) => `<h3>${esc(g)}</h3><ul>${items.filter((i) => i.group === g).map((i) => `
+  $('cl-body').innerHTML = who + groups.map((g) => `<h3>${esc(g)}</h3><ul>${items.filter((i) => i.group === g).map((i) => `
     <li class="${i.done ? 'done' : ''}${i.warn ? ' warn' : ''}">
       ${i.manual
         ? `<label class="check"><input type="checkbox" data-cl="${esc(i.key)}"${i.done ? ' checked' : ''}> ${esc(i.label)}</label>`

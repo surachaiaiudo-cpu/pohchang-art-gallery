@@ -2,11 +2,12 @@
 // the exhibition as a draft with those settings and a checklist made for it (see setup-checklist.js).
 import { api, esc, toast, fromLocalInput } from './core.js';
 import { PRESETS } from './presets.js';
-import { SETUP_TYPES, categoriesText, INVITED_LINE, FACULTY_LINE } from './setup-checklist.js';
+import { SETUP_TYPES, SPACE_KINDS, categoriesText, INVITED_LINE, FACULTY_LINE } from './setup-checklist.js';
 
 const TYPES = [
   ['open_call', 'นิทรรศการเปิดรับผลงาน', 'ศิลปินส่งผลงานผ่านฟอร์มบนเว็บ ภัณฑารักษ์คัดกรอง (และผู้ทรงคุณวุฒิให้ badge ถ้าต้องการ)'],
   ['showcase', 'นิทรรศการเชิญ / จัดแสดงอย่างเดียว', 'ไม่เปิดรับ ผู้ดูแลนำผลงานขึ้นเอง'],
+  ['space', 'ขอใช้พื้นที่หอศิลป์ (ผู้จัดภายนอก / นักศึกษา)', 'มีผู้ขอใช้พื้นที่จัดแสดง หอศิลป์เปิดนิทรรศการให้ ศิลปินหรือนักศึกษาลงทะเบียนส่งผลงานเอง'],
   ['workshop', 'เวิร์กช็อป / กิจกรรม', 'คัดเลือกศิลปินก่อน มีรายชื่อศิลปิน ผู้ประสานงาน ลงนามตอบรับ แล้วจัดแสดงภายหลัง'],
   ['import', 'ย้ายงานจากระบบเดิม', 'ดึงผลงานที่จัดแสดงอยู่จากเว็บเดิมเข้ามาเป็นฉบับร่าง']
 ];
@@ -28,6 +29,18 @@ function questions(type) {
       <div class="grid-3">${dt('wz-opens', 'เปิดรับ')}${dt('wz-closes', 'ปิดรับ')}
         <div class="field"><label for="wz-max">ผลงานสูงสุดต่อคน</label><input id="wz-max" type="number" min="1" max="20" value="3"></div></div>
       ${panel}${groups}<h3>การจัดแสดง</h3>${show}`;
+  }
+  if (type === 'space') {
+    const txt = (id, label, typeAttr = 'text') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${typeAttr}" maxlength="200"></div>`;
+    return `<h3>ผู้ขอใช้พื้นที่ <span class="hint">(เห็นเฉพาะผู้ดูแล ไม่แสดงบนเว็บ)</span></h3>
+      <div class="grid-2">${txt('wz-r-name', 'ชื่อผู้ขอ')}${txt('wz-r-org', 'หน่วยงาน / สถาบัน')}${txt('wz-r-email', 'อีเมล', 'email')}${txt('wz-r-phone', 'โทรศัพท์', 'tel')}
+        <div class="field"><label for="wz-r-kind">ประเภทงาน</label><select id="wz-r-kind">${Object.entries(SPACE_KINDS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></div></div>
+      <div class="field"><label for="wz-concept">แนวคิดของงาน</label><textarea id="wz-concept" rows="4"></textarea><span class="hint">ใช้เป็นบทภัณฑารักษ์ของนิทรรศการ (แสดงบนเว็บ) แก้ได้ภายหลัง</span></div>
+      <h3>ช่วงเวลาใช้พื้นที่</h3>${show}
+      <h3>การลงทะเบียนส่งผลงาน (ศิลปิน / นักศึกษากรอกเอง)</h3>
+      <div class="grid-3">${dt('wz-opens', 'เปิดรับ')}${dt('wz-closes', 'ปิดรับ')}
+        <div class="field"><label for="wz-max">ผลงานสูงสุดต่อคน</label><input id="wz-max" type="number" min="1" max="20" value="3"></div></div>
+      ${panel}`;
   }
   if (type === 'showcase') {
     return `<h3>การจัดแสดง</h3>${show}
@@ -91,7 +104,11 @@ export function openWizard({ openDrawer, closeDrawer, showImport }) {
     const val = (id) => ($(id) ? $(id).value.trim() : '');
     if (!val('wz-title')) { $('wz-err').textContent = 'กรุณาใส่ชื่อนิทรรศการ'; $('wz-title').focus(); return; }
     if (!val('wz-slug')) { $('wz-err').textContent = 'กรุณาใส่ส่วนท้ายลิงก์ (slug)'; $('wz-slug').focus(); return; }
-    const takesWork = type === 'open_call' || (type === 'workshop' && on('wz-sample'));
+    const takesWork = type === 'open_call' || type === 'space' || (type === 'workshop' && on('wz-sample'));
+    if (type === 'space' && !val('wz-r-name') && !val('wz-r-org')) { $('wz-err').textContent = 'กรุณาใส่ชื่อผู้ขอใช้พื้นที่หรือหน่วยงาน'; $('wz-r-name').focus(); return; }
+    const requester = type === 'space'
+      ? { name: val('wz-r-name'), org: val('wz-r-org'), email: val('wz-r-email'), phone: val('wz-r-phone'), kind: $('wz-r-kind').value }
+      : undefined;
     const answers = {
       panel: on('wz-panel'), invited: on('wz-invited'), faculty: on('wz-faculty'),
       sampleWorks: type === 'workshop' && on('wz-sample'), coordinators: type === 'workshop' && on('wz-coord'),
@@ -105,8 +122,9 @@ export function openWizard({ openDrawer, closeDrawer, showImport }) {
       slug = d.exhibition.slug;
       const M = `/api/manage/${encodeURIComponent(slug)}`;
       // Kind and checklist first, so the checklist is there even if a later setting is refused.
-      await api(M, { method: 'PUT', body: { kind: type === 'workshop' ? 'workshop' : 'exhibition', setup: { type, answers, done: {} } } });
+      await api(M, { method: 'PUT', body: { kind: type === 'workshop' ? 'workshop' : 'exhibition', setup: { type, answers, done: {}, requester } } });
       const body = {};
+      if (val('wz-concept')) body.statement_th = val('wz-concept');
       if (val('wz-starts')) body.starts_on = val('wz-starts');
       if (val('wz-ends')) body.ends_on = val('wz-ends');
       if (val('wz-ws-from')) body.workshop_starts_on = val('wz-ws-from');
