@@ -65,6 +65,7 @@ export async function recompute(db, ex, ids = null) {
 
 export function reviewOpen(ex, at = Date.now()) {
   if (!ex.review_open) return false;
+  if (ex.uses_panel === 0) return false; // the exhibition does not use an expert panel (owner 2026-12-22)
   if (ex.review_deadline && at > Date.parse(ex.review_deadline)) return false;
   return true;
 }

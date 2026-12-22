@@ -292,6 +292,20 @@ const STEPS = [
       "SELECT 1 AS x FROM pragma_table_info('exhibitions') WHERE name = 'setup'"
     ).first()),
     sql: ["ALTER TABLE exhibitions ADD COLUMN setup TEXT NOT NULL DEFAULT ''"]
+  },
+  {
+    // Expert panel on/off per exhibition (owner, 2026-12-22). Existing exhibitions keep it only if they used it.
+    name: '0026_uses_panel',
+    needed: async (db) => !(await db.prepare(
+      "SELECT 1 AS x FROM pragma_table_info('exhibitions') WHERE name = 'uses_panel'"
+    ).first()),
+    sql: [
+      'ALTER TABLE exhibitions ADD COLUMN uses_panel INTEGER NOT NULL DEFAULT 1',
+      `UPDATE exhibitions SET uses_panel = 0
+        WHERE review_open = 0
+          AND NOT EXISTS (SELECT 1 FROM reviewers r WHERE r.exhibition_id = exhibitions.id)
+          AND NOT EXISTS (SELECT 1 FROM works w WHERE w.exhibition_id = exhibitions.id AND w.endorsed = 1)`
+    ]
   }
 ];
 

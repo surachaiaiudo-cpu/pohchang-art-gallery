@@ -103,6 +103,8 @@ export const onRequestPut = handle(async (context) => {
   }
   let reviewChanged = false;
   if (b.review_open !== undefined) { set.review_open = b.review_open ? 1 : 0; }
+  // Expert panel used at all (owner 2026-12-22). Turning it off also closes the review.
+  if (b.uses_panel !== undefined) { set.uses_panel = b.uses_panel ? 1 : 0; if (!b.uses_panel) set.review_open = 0; }
   if (b.review_deadline !== undefined) set.review_deadline = v.dateTime(b.review_deadline, { field: 'วันปิดการพิจารณา' });
   if (b.review_blind !== undefined) set.review_blind = b.review_blind ? 1 : 0;
   if (b.review_panel_size !== undefined) { set.review_panel_size = v.int(b.review_panel_size, { field: 'จำนวนผู้ทรงคุณวุฒิ', min: 1, max: 15 }); reviewChanged = true; }
